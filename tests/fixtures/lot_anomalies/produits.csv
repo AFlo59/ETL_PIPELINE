@@ -1,0 +1,9 @@
+produit_id,libelle,categorie_id,prix,updated_at
+1,Robe d'été,1,38.34,2024-01-05 20:45:13
+2,Jean slim,1,0,2024-01-15 17:36:34
+3,Blouse en lin,1,-5.00,2024-01-05 13:10:01
+4,Pull en laine,1,abc,2024-01-13 17:39:40
+5,Veste en jean,99,114.22,2024-01-02 23:32:46
+6,Bottes,3,59.999,2024-01-02 23:32:46
+7,Sac,3,NaN,2024-01-02 23:32:46
+8,Ceinture,3,0.004,2024-01-02 23:32:46

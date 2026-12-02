@@ -1,0 +1,302 @@
+# =============================================================================
+# NovaShop : stack locale de la chaîne de données
+#   postgres-data : PostgreSQL 18, bases oltp et olap (une instance, deux bases)
+#   airflow-*     : Airflow 3.4.0 en LocalExecutor, avec sa propre base de métadonnées
+#   backup        : sauvegardes de l'entrepôt, cron + pg_dump 18 (brief §9)
+#   grafana       : tableau de bord des niveaux de service (brief §10)
+#
+# Adapté du docker-compose officiel d'Airflow 3.4.0, prévu pour CeleryExecutor :
+#   - LocalExecutor : ni Redis, ni worker Celery, ni Flower ;
+#   - image du projet (docker/airflow) au lieu de _PIP_ADDITIONAL_REQUIREMENTS ;
+#   - secrets lus dans .env (créé par scripts/init_env.py), jamais écrits ici ;
+#   - le .env n'est PAS injecté en bloc dans les conteneurs Airflow : chacun ne reçoit
+#     que ses variables (le mot de passe superutilisateur ne va qu'à airflow-cli) ;
+#   - ports publiés sur 127.0.0.1 uniquement.
+# =============================================================================
+name: novashop
+
+x-airflow-common: &airflow-common
+  image: novashop/airflow:3.4.0
+  build:
+    context: ./docker                 # le contexte inclut docker/certs/ (inspection HTTPS)
+    dockerfile: airflow/Dockerfile
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg://airflow:${AIRFLOW_METADB_PASSWORD:?voir scripts/init_env.py}@airflow-metadb/airflow"
+    AIRFLOW__CORE__FERNET_KEY: "${FERNET_KEY:?voir scripts/init_env.py}"
+    AIRFLOW__API_AUTH__JWT_SECRET: "${AIRFLOW_JWT_SECRET:?voir scripts/init_env.py}"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Paris
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW_CONFIG: /opt/airflow/config/airflow.cfg
+    # Connexions métier : compte de service svc_airflow, qui travaille sous le rôle engineer
+    AIRFLOW_CONN_NOVASHOP_OLTP: "${AIRFLOW_CONN_NOVASHOP_OLTP:?voir scripts/init_env.py}"
+    AIRFLOW_CONN_NOVASHOP_OLAP: "${AIRFLOW_CONN_NOVASHOP_OLAP:?voir scripts/init_env.py}"
+    # Alertes Slack : SLACK_WEBHOOK_URL vide dans .env = alertes écrites dans les logs seulement
+    SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+    AIRFLOW_CONN_SLACK_ALERTES: '{"conn_type": "slackwebhook", "password": "${SLACK_WEBHOOK_URL:-}"}'
+    PYTHONPATH: /opt/airflow          # rend le package novashop/ importable par les DAG
+    TZ: Europe/Paris
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./config:/opt/airflow/config
+    - ./novashop:/opt/airflow/novashop
+    - ./dbt:/opt/airflow/dbt
+    - ./sources:/opt/airflow/sources:ro
+    - ./rejects:/opt/airflow/rejects
+    - ./logs_etl:/opt/airflow/logs_etl
+    - ./backups:/opt/airflow/backups:ro       # backup_log.csv, lu par la supervision
+  user: "${AIRFLOW_UID:-50000}:0"
+  depends_on: &airflow-common-depends-on
+    airflow-metadb:
+      condition: service_healthy
+    postgres-data:
+      condition: service_healthy
+
+services:
+  # ---------------------------------------------------------------------------
+  # Données : une instance PostgreSQL 18, deux bases (oltp, olap) créées par le bootstrap
+  # ---------------------------------------------------------------------------
+  postgres-data:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_ADMIN_PASSWORD:?voir scripts/init_env.py}"
+      TZ: Europe/Paris
+      PGTZ: Europe/Paris
+    volumes:
+      - pgdata:/var/lib/postgresql        # PostgreSQL 18 : le volume se monte ici, plus sur .../data
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Sauvegardes (brief §9) : cron + pg_dump 18, scripts dans scripts/backup/.
+  # Le mot de passe n'arrive que par le secret pgpass (écrit par le bootstrap) : jamais dans
+  # une commande ni dans une variable d'environnement.
+  # ---------------------------------------------------------------------------
+  backup:
+    image: novashop/backup:18
+    build:
+      context: ./docker/backup
+    init: true                          # tini en PID 1 : cron s'arrête proprement avec la stack
+    environment:
+      TZ: Europe/Paris
+      PGHOST: postgres-data
+      PGPORT: "5432"
+      BACKUP_UID: "${AIRFLOW_UID:-50000}"    # propriétaire des fichiers produits (Linux, WSL)
+      RETENTION_COMPLETE_JOURS: "${RETENTION_COMPLETE_JOURS:-14}"
+      RETENTION_PARTIELLE_JOURS: "${RETENTION_PARTIELLE_JOURS:-7}"
+    secrets:
+      - pgpass
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup:/opt/backup:ro
+    tmpfs:
+      - /var/lib/postgresql             # volume déclaré par l'image postgres, inutile ici (aucun serveur)
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qsx cron /proc/[0-9]*/comm"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    depends_on:
+      postgres-data:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Tableau de bord des niveaux de service (brief §10). Source de données et tableau de bord
+  # sont provisionnés par fichiers (docker/grafana/) : rien à configurer à la main. Grafana lit
+  # l'entrepôt avec svc_grafana (rôle analyst, lecture seule : marts et ops).
+  # ---------------------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:13.3.2        # grafana/grafana-oss n'est plus publiée depuis la 13.0.2
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?voir scripts/init_env.py}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"     # aucune donnée envoyée à l'extérieur
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"      # aucune extension téléchargée : seules celles fournies
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/novashop_sla.json
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Europe/Paris
+      GF_LOG_LEVEL: warn
+      SVC_GRAFANA_PASSWORD: "${SVC_GRAFANA_PASSWORD:?voir scripts/init_env.py}"   # lu par la source de données
+      TZ: Europe/Paris
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/etc/grafana/dashboards:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_HOST_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health | grep -q '\"database\": *\"ok\"'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    depends_on:
+      postgres-data:
+        condition: service_healthy
+
+  # ---------------------------------------------------------------------------
+  # Airflow
+  # ---------------------------------------------------------------------------
+  airflow-metadb:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: "${AIRFLOW_METADB_PASSWORD:?voir scripts/init_env.py}"
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-metadb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:${AIRFLOW_HOST_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type SchedulerJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  airflow-triggerer:
+    <<: *airflow-common
+    command: triggerer
+    healthcheck:
+      test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-common-depends-on
+      airflow-init:
+        condition: service_completed_successfully
+
+  # Une seule exécution : migre la base de métadonnées et crée le compte admin de l'interface
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        set -e
+        mkdir -p /opt/airflow/logs /opt/airflow/dags /opt/airflow/config /opt/airflow/rejects /opt/airflow/logs_etl
+        /entrypoint airflow version
+        /entrypoint airflow config list > /dev/null
+        # Dossiers écrits par les conteneurs (sans effet sur un disque Windows, d'où le || true)
+        chown -R "${AIRFLOW_UID:-50000}:0" /opt/airflow/logs /opt/airflow/config /opt/airflow/rejects /opt/airflow/logs_etl || true
+        echo "airflow-init : base de métadonnées à jour, compte ${_AIRFLOW_WWW_USER_USERNAME:-admin} prêt."
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: "${_AIRFLOW_WWW_USER_USERNAME:-admin}"
+      _AIRFLOW_WWW_USER_PASSWORD: "${_AIRFLOW_WWW_USER_PASSWORD:?voir scripts/init_env.py}"
+    user: "0:0"
+
+  # Outil ponctuel (bootstrap, tests, commandes airflow) : docker compose run --rm airflow-cli …
+  # C'est le seul conteneur qui reçoit le mot de passe superutilisateur et les secrets/.
+  airflow-cli:
+    <<: *airflow-common
+    profiles: [outils]
+    environment:
+      <<: *airflow-common-env
+      CONNECTION_CHECK_MAX_COUNT: "0"
+      POSTGRES_ADMIN_PASSWORD: "${POSTGRES_ADMIN_PASSWORD}"
+      SVC_AIRFLOW_PASSWORD: "${SVC_AIRFLOW_PASSWORD}"
+      SVC_BACKUP_PASSWORD: "${SVC_BACKUP_PASSWORD}"
+      SVC_RESTORE_PASSWORD: "${SVC_RESTORE_PASSWORD}"
+      SVC_GRAFANA_PASSWORD: "${SVC_GRAFANA_PASSWORD}"
+      ENGINEERS: "${ENGINEERS:-}"
+      ANALYSTS: "${ANALYSTS:-}"
+      PYTHONDONTWRITEBYTECODE: "1"    # pas de __pycache__ dans les dossiers montés
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./config:/opt/airflow/config
+      - ./novashop:/opt/airflow/novashop
+      - ./dbt:/opt/airflow/dbt
+      - ./sources:/opt/airflow/sources        # écriture permise ici seulement (vider_donnees.py)
+      - ./rejects:/opt/airflow/rejects
+      - ./logs_etl:/opt/airflow/logs_etl
+      - ./backups:/opt/airflow/backups:ro
+      - ./bootstrap:/opt/airflow/bootstrap
+      - ./secrets:/opt/airflow/secrets
+      - ./tests:/opt/airflow/tests
+      - ./data:/opt/airflow/data:ro
+      - ./scripts:/opt/airflow/scripts:ro     # tests des scripts de sauvegarde
+      - ./docker/grafana:/opt/airflow/docker/grafana:ro   # tests du tableau de bord
+      - ./exports_rgpd:/opt/airflow/exports_rgpd         # exports RGPD (données personnelles, hors de git)
+    command: [bash, -c, airflow]
+    depends_on:
+      <<: *airflow-common-depends-on
+
+secrets:
+  pgpass:
+    file: ./secrets/pgpass                # écrit par le bootstrap ; vide tant qu'il n'a pas tourné
+
+volumes:
+  pgdata:
+  airflow-metadb:
+  grafana-data:

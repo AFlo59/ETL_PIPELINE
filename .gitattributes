@@ -1,0 +1,15 @@
+# Fins de ligne LF partout : scripts shell, Python et SQL tournent dans des conteneurs Linux
+# (un script .sh en CRLF y échoue avec « /usr/bin/env: 'bash\r' »).
+* text=auto eol=lf
+
+# Scripts Windows
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Les CSV sources ne sont jamais modifiés, pas même leurs fins de ligne (CRLF à l'origine)
+*.csv -text
+
+# Binaires
+*.pdf  binary
+*.png  binary
+*.dump binary

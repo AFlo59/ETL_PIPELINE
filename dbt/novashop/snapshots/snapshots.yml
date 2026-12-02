@@ -1,0 +1,35 @@
+version: 2
+
+# Historisation SCD2 (brief §6) : stratégie check, dbt compare les valeurs et ne crée une
+# version que si une colonne métier change.
+#   - check_cols : colonnes métier seulement ; ni date_traitement (change à chaque lot), ni
+#     updated_at (colonne technique de la source), ni _el_loaded_at (date de la copie).
+#   - dbt_valid_to_current : la version courante porte 9999-12-31 au lieu de NULL. À fixer dès le
+#     premier snapshot : l'ajouter plus tard ne réécrirait pas les lignes existantes.
+#   - hard_deletes reste à « ignore » : un client absent d'un lot n'est pas supprimé.
+snapshots:
+  - name: snap_clients
+    description: "Historique des clients : une ligne par version (déménagement, nom corrigé…)."
+    relation: source('oltp', 'clients')
+    config:
+      schema: snapshots
+      unique_key: client_id
+      strategy: check
+      check_cols: [nom, prenom, email, telephone, adresse, ville, code_postal, date_naissance]
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: dbt_scd_id
+        data_tests: [unique, not_null]
+
+  - name: snap_produits
+    description: "Historique des produits : un changement de libellé, de prix ou de catégorie crée une version."
+    relation: source('oltp', 'produits')
+    config:
+      schema: snapshots
+      unique_key: produit_id
+      strategy: check
+      check_cols: [libelle, categorie_id, prix]
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: dbt_scd_id
+        data_tests: [unique, not_null]

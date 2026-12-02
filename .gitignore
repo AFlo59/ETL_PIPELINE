@@ -1,0 +1,44 @@
+# --- Secrets et configuration locale (jamais versionnés) ---------------------
+.env
+secrets/*
+!secrets/.gitkeep
+# Autorités racine propres au poste (inspection HTTPS) : voir docker/certs/README.md
+docker/certs/*.crt
+
+# --- Données de travail produites par la chaîne ------------------------------
+sources/*
+!sources/.gitkeep
+rejects/*
+!rejects/.gitkeep
+logs_etl/*
+!logs_etl/.gitkeep
+# Sauvegardes de l'entrepôt (dumps, journal) : données personnelles, jamais dans git
+backups/*
+!backups/.gitkeep
+# Exports RGPD (droit d'accès) : données personnelles d'un client, à transmettre puis supprimer
+exports_rgpd/*
+!exports_rgpd/.gitkeep
+
+# --- Airflow -----------------------------------------------------------------
+logs/
+config/airflow.cfg
+
+# --- dbt ---------------------------------------------------------------------
+dbt/novashop/target/
+dbt/novashop/dbt_packages/
+dbt/novashop/logs/
+# Documentation générée chaque semaine par la maintenance (dbt docs generate --static)
+dbt/novashop/documentation/
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# --- Éditeurs et systèmes ----------------------------------------------------
+*.code-workspace
+.idea/
+.DS_Store
+Thumbs.db

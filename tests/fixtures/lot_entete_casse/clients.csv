@@ -1,0 +1,2 @@
+client_id,nom,prenom,email,telephone,adresse,ville,code_postal,date_naissance,updated_at
+1,Dupont,Jean,jean.dupont@example.com,,1 rue A,Paris,75002,1980-05-17,2024-01-10 10:00:00

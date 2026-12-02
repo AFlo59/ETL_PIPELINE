@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NovaShop — Guide de mise en place, de fonctionnement et de vérification (étapes 1 à 8)</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 16mm 18mm 16mm;
+    @bottom-left { content: "NovaShop · Guide de mise en place et de vérification · étapes 1 à 8"; font: 7.5pt "Segoe UI", Arial, sans-serif; color: #7b8794; }
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 7.5pt "Segoe UI", Arial, sans-serif; color: #7b8794; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.45; color: #1f2933; margin: 0; }
+  h1 { font-size: 26pt; line-height: 1.15; color: #12355b; margin: 0 0 8pt; }
+  h2 { font-size: 15pt; color: #12355b; border-bottom: 2px solid #12355b; padding-bottom: 3pt; margin: 0 0 8pt; break-after: avoid; }
+  h2.nouvelle-page { break-before: page; }
+  h3 { font-size: 11.5pt; color: #12355b; margin: 13pt 0 4pt; break-after: avoid; }
+  h4 { font-size: 10pt; color: #1f2933; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  a { color: #1d5fa8; text-decoration: none; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; background: #eef1f5; padding: 0 2pt; border-radius: 2px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; line-height: 1.38; background: #f4f6f8; border: 1px solid #d9dee4;
+        border-left: 3px solid #12355b; border-radius: 3px; padding: 6pt 8pt; margin: 4pt 0 6pt; white-space: pre-wrap; word-break: break-word; break-inside: avoid; }
+  pre code { background: none; padding: 0; font-size: 1em; }
+  pre .com { color: #6b7785; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 9pt; font-size: 8.8pt; }
+  th { background: #12355b; color: #fff; text-align: left; padding: 3.5pt 6pt; font-weight: 600; }
+  td { border-bottom: 1px solid #dde3ea; padding: 3.5pt 6pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .encadre { border-left: 4px solid; border-radius: 2px; padding: 5pt 9pt; margin: 5pt 0 8pt; break-inside: avoid; }
+  .encadre > :last-child { margin-bottom: 0; }
+  .encadre .titre { font-weight: 700; display: block; margin-bottom: 1pt; }
+  .attendu { border-color: #2e8b57; background: #eef8f2; }
+  .attendu .titre { color: #1f6b41; }
+  .attention { border-color: #d97706; background: #fff6e8; }
+  .attention .titre { color: #a35400; }
+  .astuce { border-color: #2563eb; background: #eef4ff; }
+  .astuce .titre { color: #1d4ed8; }
+  .verif { border: 1px solid #d9dee4; border-radius: 4px; padding: 6pt 9pt 3pt; margin: 6pt 0 9pt; break-inside: avoid; }
+  .verif h4 { margin-top: 0; }
+  .carte { border: 1px solid #d9dee4; border-top: 3px solid #12355b; border-radius: 4px; padding: 5pt 9pt 2pt; margin: 6pt 0 10pt; }
+  .carte .groupe { font-weight: 600; color: #12355b; font-size: 8.9pt; margin: 5pt 0 1pt; break-after: avoid; }
+  .carte .groupe:first-child { margin-top: 0; }
+  .carte pre { margin: 1pt 0 4pt; }
+  .aide pre { font-size: 7.9pt; }
+  .etiquette { display: inline-block; font-size: 7.5pt; font-weight: 700; color: #fff; background: #12355b; border-radius: 3px; padding: 0 4pt; margin-right: 4pt; vertical-align: 1px; }
+  .ok { color: #1f6b41; font-weight: 700; }
+  .petit { font-size: 8.4pt; color: #52606d; }
+  .deux-colonnes { columns: 2; column-gap: 14pt; }
+  .deux-colonnes > * { break-inside: avoid; }
+  /* Couverture */
+  .couverture { height: 255mm; display: flex; flex-direction: column; }
+  .bandeau { background: #12355b; color: #fff; padding: 22pt 22pt 18pt; border-radius: 6px; margin-top: 8mm; }
+  .bandeau h1 { color: #fff; font-size: 28pt; }
+  .bandeau .sous-titre { font-size: 13pt; color: #cfe0f3; margin: 0; }
+  .meta { margin: 14pt 2pt 0; color: #52606d; font-size: 9.5pt; }
+  .resume { margin-top: 12pt; }
+  .legende { display: flex; gap: 6pt; }
+  .legende .encadre { flex: 1; margin: 2pt 0 0; font-size: 8.6pt; }
+  .resume table td:first-child { width: 22%; font-weight: 600; color: #12355b; }
+  .bas-couverture { margin-top: auto; font-size: 8.5pt; color: #52606d; border-top: 1px solid #d9dee4; padding-top: 6pt; }
+  .sommaire ol { columns: 2; column-gap: 18pt; padding-left: 16pt; }
+  .sommaire li { margin-bottom: 3pt; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: #52606d; margin-top: 3pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COUVERTURE -->
+<section class="couverture">
+  <div class="bandeau">
+    <h1>NovaShop — chaîne de données</h1>
+    <p class="sous-titre">Guide de mise en place, de fonctionnement et de vérification<br>Étapes 1 à 8 : socle, ETL 1, entrepôt dbt, ETL 2 automatisé, sauvegardes, niveaux de service, RGPD et maintenance, exploitation</p>
+  </div>
+  <p class="meta">Version 2.0 · 2 décembre 2026 · Dépôt <code>ETL_PIPELINE</code> · Cahier des charges : <code>Brief_NovaShop.pdf</code></p>
+
+  <div class="resume">
+    <h3>Ce que fait la chaîne</h3>
+    <table>
+      <tr><th>Étape</th><th>Contenu</th><th>État</th></tr>
+      <tr><td>1 · Socle</td><td>Docker : PostgreSQL 18 (bases <code>oltp</code> et <code>olap</code>) et Airflow 3.4. Bootstrap des rôles, des bases, des tables et des droits.</td><td class="ok">terminée</td></tr>
+      <tr><td>2 · ETL 1</td><td>CSV → OLTP : règles du brief, rejets motivés, journal <code>etl_log.csv</code>, DAG Airflow, alerte en cas d'échec.</td><td class="ok">terminée</td></tr>
+      <tr><td>3 · Entrepôt</td><td>dbt : historique SCD2 (snapshots), dimensions, faits, contrats et 32 tests.</td><td class="ok">terminée</td></tr>
+      <tr><td>4 · ETL 2</td><td>OLTP → OLAP automatisé. L'ETL 1 déclenche l'ETL 2 et attend sa fin. Test de bout en bout.</td><td class="ok">terminée</td></tr>
+      <tr><td>5 · Sauvegardes</td><td>Conteneur cron + <code>pg_dump</code> 18 : sauvegarde complète chaque nuit, partielle de l'historique toutes les 6 heures. Mot de passe dans le seul <code>.pgpass</code>. Restauration testée.</td><td class="ok">terminée</td></tr>
+      <tr><td>6 · SLA</td><td>Onze indicateurs avec leur cible, mesurés chaque heure à partir des journaux et des bases. Incidents et délai de réaction. Tableau de bord Grafana.</td><td class="ok">terminée</td></tr>
+      <tr><td>7 · RGPD</td><td>Droit d'accès et d'effacement (anonymisation partout, jamais réintroduite par un lot), durées de conservation. Maintenance hebdomadaire.</td><td class="ok">terminée</td></tr>
+      <tr><td>8 · Exploitation</td><td>Runbook, décisions, restauration réelle de l'entrepôt testée, reconstruction de la production, démonstration.</td><td class="ok">terminée</td></tr>
+    </table>
+
+    <h3>Comment lire ce guide</h3>
+    <ul>
+      <li>Les commandes se lancent <strong>depuis la racine du dépôt</strong>, dans PowerShell. Sous WSL ou Linux, ce sont les mêmes, avec <code>python3</code> au lieu de <code>python</code>. Les raccourcis <code>make</code> sont en annexe.</li>
+      <li>La <strong>section 4</strong> regroupe, étape par étape, toutes les commandes à taper : c'est l'aide-mémoire à garder ouvert.</li>
+      <li>Chaque vérification suit le même schéma : <em>ce qu'on vérifie</em>, <em>la commande</em>, puis le <em>résultat attendu</em>.</li>
+    </ul>
+    <div class="legende">
+      <div class="encadre attendu"><span class="titre">Résultat attendu</span>Ce que doit afficher la commande quand tout est conforme.</div>
+      <div class="encadre attention"><span class="titre">Attention</span>Action irréversible ou piège connu.</div>
+      <div class="encadre astuce"><span class="titre">Astuce</span>Raccourci ou explication utile.</div>
+    </div>
+  </div>
+
+  <div class="bas-couverture">Les volumes cités (500, 595, 5 000…) sont ceux obtenus sur les lots fournis avec le brief. Ils ont été vérifiés en rejouant la chaîne complète depuis des bases vides, le 2 décembre 2026.</div>
+</section>
+
+<!-- ============================================================ SOMMAIRE + 1 -->
+<h2 class="nouvelle-page">Sommaire</h2>
+<div class="sommaire">
+  <ol>
+    <li>Vue d'ensemble</li>
+    <li>Prérequis</li>
+    <li>Mise en place pas à pas</li>
+    <li>Aide-mémoire : les commandes, étape par étape</li>
+    <li>Fonctionnement de la chaîne</li>
+    <li>Faire passer un lot</li>
+    <li>Vérifications, étape par étape</li>
+    <li>Scénario de démonstration</li>
+    <li>Dépannage</li>
+    <li>Annexes : commandes et raccourcis make, comptes, volumes de référence, arborescence</li>
+  </ol>
+</div>
+
+<h2 style="margin-top:14pt">1. Vue d'ensemble</h2>
+<p>NovaShop reçoit régulièrement des fichiers CSV par lots : clients, catégories, produits, puis ventes. Chaque lot contient l'état complet de chaque fichier. La chaîne commence par les charger dans une base de production, l'<strong>OLTP</strong>. Elle en tire ensuite un entrepôt d'analyse, l'<strong>OLAP</strong> : un schéma en flocon qui garde l'historique des clients et des produits. <strong>Airflow</strong> orchestre l'ensemble.</p>
+
+<figure>
+<svg viewBox="0 0 700 236" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#12355b"/></marker>
+    <marker id="fleche-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/></marker>
+    <marker id="fleche-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b46c1"/></marker>
+  </defs>
+  <!-- sauvegardes, au-dessus de la base olap -->
+  <rect x="586" y="4" width="110" height="44" rx="5" fill="#f3eefc" stroke="#6b46c1"/>
+  <text x="641" y="21" text-anchor="middle" font-size="10.5" font-weight="700" fill="#553c9a">Sauvegardes (cron)</text>
+  <text x="641" y="37" text-anchor="middle" font-size="9.5" fill="#3e4c59">pg_dump → backups/</text>
+  <line x1="641" y1="66" x2="641" y2="50" stroke="#6b46c1" stroke-width="1.4" marker-end="url(#fleche-violet)"/>
+  <!-- liaison ETL 1 -> ETL 2 -->
+  <path d="M 202 66 C 202 22, 492 22, 492 66" fill="none" stroke="#2e8b57" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#fleche)"/>
+  <text x="347" y="28" text-anchor="middle" font-size="10.5" fill="#1f6b41">déclenche l'ETL 2 et attend sa fin</text>
+  <!-- boîtes -->
+  <g font-size="11" text-anchor="middle">
+    <rect x="4" y="66" width="104" height="78" rx="6" fill="#eef3f9" stroke="#12355b"/>
+    <text x="56" y="90" font-weight="700" fill="#12355b">Lot de CSV</text>
+    <text x="56" y="108" font-size="10">sources/lotN/</text>
+    <text x="56" y="124" font-size="10">+ témoin _READY</text>
+
+    <rect x="134" y="66" width="136" height="78" rx="6" fill="#12355b"/>
+    <text x="202" y="90" font-weight="700" fill="#fff">ETL 1 (Airflow)</text>
+    <text x="202" y="108" font-size="9.5" fill="#cfe0f3">novashop_etl1_csv_oltp</text>
+    <text x="202" y="124" font-size="10" fill="#fff">valider · nettoyer · charger</text>
+
+    <rect x="296" y="66" width="104" height="78" rx="6" fill="#eef3f9" stroke="#12355b"/>
+    <text x="348" y="90" font-weight="700" fill="#12355b">base oltp</text>
+    <text x="348" y="108" font-size="10">categories · produits</text>
+    <text x="348" y="124" font-size="10">clients · ventes</text>
+
+    <rect x="424" y="66" width="136" height="78" rx="6" fill="#12355b"/>
+    <text x="492" y="90" font-weight="700" fill="#fff">ETL 2 (Airflow)</text>
+    <text x="492" y="108" font-size="9.5" fill="#cfe0f3">novashop_etl2_oltp_olap</text>
+    <text x="492" y="124" font-size="10" fill="#fff">copie Python · dbt</text>
+
+    <rect x="586" y="66" width="110" height="78" rx="6" fill="#eef3f9" stroke="#12355b"/>
+    <text x="641" y="90" font-weight="700" fill="#12355b">base olap</text>
+    <text x="641" y="108" font-size="10">raw · snapshots</text>
+    <text x="641" y="124" font-size="10">staging · marts · ops</text>
+  </g>
+  <g stroke="#12355b" stroke-width="1.6" marker-end="url(#fleche)">
+    <line x1="108" y1="105" x2="132" y2="105"/>
+    <line x1="270" y1="105" x2="294" y2="105"/>
+    <line x1="400" y1="105" x2="422" y2="105"/>
+    <line x1="560" y1="105" x2="584" y2="105"/>
+  </g>
+  <!-- sorties -->
+  <g font-size="10" text-anchor="middle" fill="#3e4c59">
+    <rect x="134" y="182" width="136" height="38" rx="5" fill="#fff6e8" stroke="#d97706"/>
+    <text x="202" y="198">rejects/ : lignes rejetées</text><text x="202" y="212">avec leur motif</text>
+    <rect x="296" y="182" width="164" height="38" rx="5" fill="#f4f6f8" stroke="#7b8794"/>
+    <text x="378" y="198">logs_etl/etl_log.csv : une ligne</text><text x="378" y="212">par fichier, table ou nœud dbt</text>
+    <rect x="474" y="182" width="86" height="38" rx="5" fill="#fdecec" stroke="#c53030"/>
+    <text x="517" y="198">Alerte Slack</text><text x="517" y="212">en cas d'échec</text>
+    <rect x="586" y="182" width="110" height="38" rx="5" fill="#eef8f2" stroke="#2e8b57"/>
+    <text x="641" y="198">Grafana, analyst :</text><text x="641" y="212">marts et ops</text>
+  </g>
+  <g stroke="#7b8794" stroke-width="1" marker-end="url(#fleche-gris)">
+    <line x1="202" y1="144" x2="202" y2="180"/>
+    <line x1="236" y1="144" x2="330" y2="180"/>
+    <line x1="470" y1="144" x2="420" y2="180"/>
+    <line x1="520" y1="144" x2="518" y2="180"/>
+    <line x1="641" y1="180" x2="641" y2="146"/>
+  </g>
+</svg>
+<figcaption>Un lot traverse la chaîne de gauche à droite. Le lot suivant ne passe qu'une fois l'entrepôt mis à jour pour celui-ci. Le conteneur de sauvegarde copie l'entrepôt selon sa propre planification. Toutes les heures, la supervision recharge les journaux dans <code>ops</code> ; Grafana affiche les indicateurs de service.</figcaption>
+</figure>
+
+<h3>Les conteneurs</h3>
+<table>
+  <tr><th>Service</th><th>Rôle</th><th>Accès depuis le poste</th></tr>
+  <tr><td><code>postgres-data</code></td><td>PostgreSQL 18 : bases <code>oltp</code> (production) et <code>olap</code> (entrepôt)</td><td><code>127.0.0.1:5432</code></td></tr>
+  <tr><td><code>airflow-apiserver</code></td><td>Interface web et API d'Airflow</td><td><a>http://localhost:8080</a></td></tr>
+  <tr><td><code>airflow-scheduler</code></td><td>Planifie et exécute les tâches (LocalExecutor)</td><td>—</td></tr>
+  <tr><td><code>airflow-dag-processor</code></td><td>Lit et enregistre les fichiers de DAG</td><td>—</td></tr>
+  <tr><td><code>airflow-triggerer</code></td><td>Attentes différées</td><td>—</td></tr>
+  <tr><td><code>airflow-metadb</code></td><td>Base interne d'Airflow (PostgreSQL 16)</td><td>—</td></tr>
+  <tr><td><code>backup</code></td><td>Sauvegardes de l'entrepôt : cron + <code>pg_dump</code> 18 (étape 5)</td><td>dossier <code>backups/</code></td></tr>
+  <tr><td><code>grafana</code></td><td>Tableau de bord des niveaux de service, Grafana 13.3 (étape 6)</td><td><a>http://localhost:3000</a></td></tr>
+  <tr><td><code>airflow-init</code>, <code>airflow-cli</code></td><td>Outils ponctuels : initialisation d'Airflow, bootstrap, tests, dbt</td><td>—</td></tr>
+</table>
+
+<h3>Les choix structurants</h3>
+<ul>
+  <li><strong>Deux bases PostgreSQL</strong>, comme l'impose le brief, sur une même instance : les rôles <code>engineer</code> et <code>analyst</code> sont communs aux deux.</li>
+  <li><strong>Python déplace, dbt transforme.</strong> dbt n'exécute du SQL que dans une seule base. La copie de l'OLTP vers <code>olap.raw</code> est donc faite en Python, puis dbt construit l'historique et le flocon.</li>
+  <li><strong>Un lot à la fois, de bout en bout.</strong> L'entrepôt doit être mis à jour après chaque lot : sinon les versions intermédiaires sont perdues, et l'on obtient 550 versions de clients au lieu de 595.</li>
+  <li><strong>Tout est rejouable.</strong> Relancer un lot ne change rien ; le bootstrap se relance sans risque.</li>
+  <li><strong>Les indicateurs de service sont des vues SQL.</strong> Grafana et la supervision lisent les mêmes chiffres ; les cibles sont des données versionnées avec le bootstrap.</li>
+  <li><strong>Effacer, c'est anonymiser partout, et s'en souvenir.</strong> L'identité d'un client effacé disparaît de la production, de l'entrepôt et de tout son historique ; un registre empêche le lot suivant de la réintroduire.</li>
+  <li><strong>L'historique est sauvegardé plus souvent que le reste.</strong> L'OLTP se recharge depuis les CSV et les marts se reconstruisent avec dbt, mais les snapshots n'existent nulle part ailleurs.</li>
+</ul>
+
+<!-- ============================================================ 2. PRÉREQUIS -->
+<h2 style="margin-top:14pt">2. Prérequis</h2>
+<table>
+  <tr><th>Élément</th><th>Détail</th></tr>
+  <tr><td>Docker</td><td>Docker Desktop avec le moteur WSL2 sous Windows, ou Docker Engine sous Linux. La stack utilise environ 1,5 Go de RAM ; les images, environ 5 Go de disque.</td></tr>
+  <tr><td>Python</td><td>3.10 ou plus sur le poste, pour les scripts de <code>scripts/</code>. Ils n'utilisent que la bibliothèque standard.</td></tr>
+  <tr><td>Ports</td><td><code>5432</code> (PostgreSQL), <code>8080</code> (Airflow) et <code>3000</code> (Grafana) libres sur 127.0.0.1. On peut les changer dans <code>.env</code> (<code>POSTGRES_HOST_PORT</code>, <code>AIRFLOW_HOST_PORT</code>, <code>GRAFANA_HOST_PORT</code>).</td></tr>
+  <tr><td>Internet</td><td>Nécessaire au premier démarrage : images Airflow, <code>postgres:18</code> et <code>grafana/grafana</code>, paquets Python et Debian, paquet dbt <code>dbt_utils</code>.</td></tr>
+</table>
+<div class="encadre attention"><span class="titre">Antivirus qui inspecte le HTTPS</span>
+Certains antivirus, comme Norton Web/Mail Shield (présent sur le poste de développement), et certains proxys d'entreprise re-signent le trafic HTTPS. Windows leur fait confiance, pas les conteneurs Linux. Symptôme : <code>CERTIFICATE_VERIFY_FAILED</code> pendant la construction. La correction est à l'étape 3.2.</div>
+
+<!-- ============================================================ 3. MISE EN PLACE -->
+<h2>3. Mise en place pas à pas</h2>
+<p>Ces opérations se font une seule fois par poste. Elles se relancent toutes sans risque.</p>
+
+<h3>3.1 Créer la configuration et les secrets</h3>
+<pre><code>python scripts/init_env.py</code></pre>
+<p>Ce script crée <code>.env</code> à partir de <code>.env.example</code> et génère tous les secrets : clé Fernet, secret JWT, mots de passe. Il crée aussi les dossiers de travail. Un <code>.env</code> existant n'est jamais écrasé (sauf avec <code>--force</code>) : le script y ajoute seulement les clés apparues depuis dans <code>.env.example</code>, par exemple <code>GRAFANA_ADMIN_PASSWORD</code> à l'étape 6. Le relancer après chaque mise à jour du dépôt.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>Dossiers de travail prêts.</code> puis <code>.env créé, secrets générés.</code> Le fichier <code>.env</code> n'est jamais versionné.</div>
+
+<h3>3.2 Seulement si un antivirus inspecte le HTTPS</h3>
+<pre><code>powershell -ExecutionPolicy Bypass -File scripts\exporter_ca_windows.ps1</code></pre>
+<p>Le script exporte l'autorité racine que Windows utilise pour valider le HTTPS, et la place dans <code>docker/certs/</code>. L'image l'ajoute à ses certificats à la construction. Ce fichier est propre au poste et n'est pas versionné.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>Exporte : docker\certs\Norton_Web_Mail_Shield_Root.crt</code>, avec le nom de l'autorité de votre poste.</div>
+
+<h3>3.3 Construire les images du projet</h3>
+<pre><code>docker compose build</code></pre>
+<p>L'image Airflow contient Airflow 3.4.0, les providers Postgres et Slack, pandas et psycopg 3. dbt-core 1.12.7 et dbt-postgres 1.11.0 sont installés à part, dans leur propre environnement virtuel. Les versions sont fixées par le fichier de contraintes officiel d'Airflow. L'image de sauvegarde part de <code>postgres:18</code>, pour que <code>pg_dump</code> ait la même version majeure que le serveur, et y ajoute cron. L'image Grafana, elle, est téléchargée telle quelle au premier démarrage.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>Image novashop/airflow:3.4.0 Built</code> et <code>Image novashop/backup:18 Built</code>, en 5 à 10 minutes la première fois.</div>
+
+<h3>3.4 Démarrer la stack</h3>
+<pre><code>docker compose up -d --wait
+docker compose ps</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Huit services à l'état <code>healthy</code> : <code>postgres-data</code>, <code>airflow-metadb</code>, <code>airflow-apiserver</code>, <code>airflow-scheduler</code>, <code>airflow-dag-processor</code>, <code>airflow-triggerer</code>, <code>backup</code> et <code>grafana</code>. <code>airflow-init</code> s'est exécuté une fois, puis s'est arrêté normalement.</div>
+
+<h3>3.5 Préparer les bases (bootstrap)</h3>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+<p>Le bootstrap passe par cinq phases :</p>
+<ol>
+  <li>il crée les rôles <code>engineer</code> et <code>analyst</code>, les comptes de service et les comptes nominatifs ;</li>
+  <li>il crée les bases <code>oltp</code> et <code>olap</code>, fermées à tout compte non autorisé ;</li>
+  <li>il crée les tables et les schémas, avec leurs droits, puis les objectifs de service et les vues des indicateurs ;</li>
+  <li>il écrit <code>secrets/pgpass</code>, le fichier de mots de passe des sauvegardes. Le conteneur <code>backup</code> le relit à chaque sauvegarde : rien à redémarrer ;</li>
+  <li>il installe les paquets dbt.</li>
+</ol>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Les sections <code>1.</code> à <code>5.</code>, puis <code>Bootstrap terminé.</code> Au premier passage, les objets sont « créés » ; aux suivants, ils « existent ».</div>
+<div class="encadre astuce"><span class="titre">Comptes nominatifs</span>Les prénoms se règlent dans <code>.env</code>, dans <code>ENGINEERS</code> et <code>ANALYSTS</code> (exemples livrés : alice, bob, chloe). Les mots de passe initiaux sont écrits dans <code>secrets/mots_de_passe_initiaux.txt</code> : les transmettre, puis supprimer le fichier. Chacun change le sien avec <code>\password</code>.</div>
+
+<h3>3.6 Contrôler les droits</h3>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/verifier_droits.py</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Huit lignes <code>[OK]</code>, puis <code>Tous les contrôles sont conformes (8 contrôles).</code> Le détail est au 7.1.</div>
+
+<h3>3.7 Ouvrir Airflow et vérifier qu'il exécute bien les tâches</h3>
+<p>Ouvrir <strong>http://localhost:8080</strong>, avec l'utilisateur <code>admin</code> et le mot de passe <code>_AIRFLOW_WWW_USER_PASSWORD</code> du fichier <code>.env</code>. Six DAG apparaissent : <code>novashop_controle_connexions</code>, <code>novashop_etl1_csv_oltp</code>, <code>novashop_etl2_oltp_olap</code>, <code>novashop_supervision_sla</code>, <code>novashop_acquitter_incident</code> et <code>novashop_maintenance</code>.</p>
+<pre><code>python scripts/lancer_dag.py novashop_controle_connexions</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>État de l'exécution : success</code>, avec <code>controler_oltp</code> et <code>controler_olap</code> en <code>success</code>.</div>
+<div class="encadre astuce"><span class="titre">Planification</span>L'ETL 1 tourne toutes les heures une fois activé dans l'interface : un nouveau DAG est créé en pause. L'ETL 2, lui, est créé actif, car il n'est déclenché que par l'ETL 1. La supervision aussi : elle tourne à HH:50 dès le démarrage. De même pour la maintenance, chaque dimanche à 05:20.</div>
+
+<h3>3.8 Brancher Slack (facultatif)</h3>
+<p>Créer un <em>Incoming Webhook</em> dans Slack, coller son URL dans <code>SLACK_WEBHOOK_URL</code> du <code>.env</code>, puis lancer <code>docker compose up -d</code>. Tant que la variable est vide, chaque alerte est seulement écrite dans le log de la tâche qui a échoué.</p>
+
+<h3>3.9 Lancer les tests</h3>
+<pre><code>docker compose run --rm airflow-cli python -m pytest tests -p no:cacheprovider -q</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>75 passed</code>. Les tests tournent dans le conteneur, avec les mêmes versions qu'en exécution.</div>
+
+<h3>3.10 Ouvrir le tableau de bord</h3>
+<p>Ouvrir <strong>http://localhost:3000</strong>, avec l'utilisateur <code>admin</code> et le mot de passe <code>GRAFANA_ADMIN_PASSWORD</code> du fichier <code>.env</code>. La source de données et le tableau de bord sont créés au démarrage, à partir des fichiers de <code>docker/grafana/</code> : rien à configurer.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>La page d'accueil est le tableau de bord <strong>NovaShop — Niveaux de service</strong> (dossier NovaShop) : 11 tuiles d'indicateurs avec leur cible, en vert ou en rouge. Avant le premier lot, la plupart affichent « rien à mesurer ». Les tuiles des sauvegardes restent rouges (« aucune ») tant qu'aucune sauvegarde n'a été faite.</div>
+
+<!-- ============================================================ 4. AIDE-MÉMOIRE -->
+<h2 class="nouvelle-page">4. Aide-mémoire : les commandes, étape par étape</h2>
+<div class="aide">
+<p>Toutes les commandes se tapent dans PowerShell, à la racine du dépôt. Elles agissent de trois façons :</p>
+<ul>
+  <li><code>python scripts/…</code> : petits scripts du poste, qui pilotent les conteneurs ;</li>
+  <li><code>docker compose run --rm airflow-cli …</code> : un conteneur jetable, avec le code et les outils du projet (Python, dbt, pytest) ;</li>
+  <li><code>docker compose exec &lt;service&gt; …</code> : une commande dans un service démarré : <code>psql</code> dans <code>postgres-data</code>, la CLI Airflow dans <code>airflow-apiserver</code>, les scripts de sauvegarde dans <code>backup</code>.</li>
+</ul>
+<p class="petit">Les commandes ont toutes été exécutées sur le poste de développement. Leur résultat attendu est détaillé en section 3 (mise en place) et en section 7 (vérifications). Sous WSL ou Linux : mêmes commandes avec <code>python3</code>, ou les raccourcis <code>make</code> de l'annexe 10.1.</p>
+
+<h3>4.1 Mise en place complète, d'un poste vierge au premier lot</h3>
+<pre><code><span class="com"># 1. Configuration : .env, secrets et dossiers de travail</span>
+python scripts/init_env.py
+<span class="com">#    seulement si un antivirus inspecte le HTTPS (voir 3.2)</span>
+powershell -ExecutionPolicy Bypass -File scripts\exporter_ca_windows.ps1
+
+<span class="com"># 2. Images (5 à 10 minutes la première fois), puis démarrage des 8 services</span>
+docker compose build
+docker compose up -d --wait
+
+<span class="com"># 3. Bases : rôles, tables, droits, .pgpass, paquets dbt ; puis contrôles et tests</span>
+docker compose run --rm airflow-cli python bootstrap/bootstrap.py
+docker compose run --rm airflow-cli python bootstrap/verifier_droits.py
+python scripts/lancer_dag.py novashop_controle_connexions
+docker compose run --rm airflow-cli python -m pytest tests -p no:cacheprovider -q
+
+<span class="com"># 4. Lots 1 et 2 : arrivée, puis ETL 1, qui déclenche l'ETL 2 et attend sa fin</span>
+python scripts/arrive.py lot1
+python scripts/lancer_dag.py novashop_etl1_csv_oltp
+python scripts/arrive.py lot2
+python scripts/lancer_dag.py novashop_etl1_csv_oltp
+
+<span class="com"># 5. Première sauvegarde, et preuve qu'elle se restaure</span>
+docker compose exec backup bash /opt/backup/sauvegarde.sh complete
+docker compose exec backup bash /opt/backup/test_restauration.sh
+
+<span class="com"># 6. Indicateurs de service : recharger les journaux, puis lire les objectifs</span>
+python scripts/lancer_dag.py novashop_supervision_sla
+docker compose run --rm airflow-cli python -m novashop.supervision
+<span class="com">#    puis le tableau de bord : http://localhost:3000 (admin, GRAFANA_ADMIN_PASSWORD)</span></code></pre>
+
+<h3>4.2 Au quotidien</h3>
+<pre><code><span class="com"># Démarrer (ou appliquer un .env modifié), arrêter (données conservées), voir l'état</span>
+docker compose up -d --wait
+docker compose down
+docker compose ps
+<span class="com"># Suivre les journaux d'un service (Ctrl+C pour quitter)</span>
+docker compose logs -f --tail=50 airflow-scheduler
+<span class="com"># Console SQL (\dn : schémas, \dt marts.* : tables, \q : quitter)</span>
+docker compose exec postgres-data psql -U postgres -d olap
+<span class="com"># DAG connus d'Airflow, et s'ils sont en pause (colonne is_paused)</span>
+docker compose exec airflow-apiserver airflow dags list</code></pre>
+
+<h3>4.3 Étape 1 · Socle</h3>
+<div class="carte">
+<p class="groupe">Construire, démarrer, préparer les bases (rejouable)</p>
+<pre><code>docker compose build
+docker compose up -d --wait
+docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+<p class="groupe">Contrôler (V1.1 à V1.4)</p>
+<pre><code>docker compose ps
+Invoke-RestMethod http://127.0.0.1:8080/api/v2/monitor/health
+docker compose run --rm airflow-cli python bootstrap/verifier_droits.py
+python scripts/lancer_dag.py novashop_controle_connexions</code></pre>
+<p class="groupe">Se connecter avec un rôle du brief (socket local du conteneur, sans mot de passe)</p>
+<pre><code>docker compose exec postgres-data psql -U ana_chloe -d olap   <span class="com"># analyst : lecture de marts et ops</span>
+docker compose exec postgres-data psql -U eng_alice -d oltp   <span class="com"># engineer : tous les droits</span></code></pre>
+<p class="groupe">Changer le mot de passe d'un compte de service</p>
+<pre><code>python scripts/changer_mot_de_passe.py svc_airflow
+docker compose run --rm airflow-cli python bootstrap/bootstrap.py
+docker compose up -d --wait</code></pre>
+<p class="groupe">⚠ Tout effacer (bases, rôles, historique d'Airflow) et repartir de zéro</p>
+<pre><code>docker compose down -v
+docker compose up -d --wait
+docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+</div>
+
+<h3>4.4 Étape 2 · ETL 1 (CSV → OLTP)</h3>
+<div class="carte">
+<p class="groupe">Faire arriver un lot, puis le faire passer</p>
+<pre><code>python scripts/arrive.py lot1
+python scripts/lancer_dag.py novashop_etl1_csv_oltp                 <span class="com"># le plus ancien lot prêt</span>
+python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2      <span class="com"># imposer (retraiter) un lot</span></code></pre>
+<p class="groupe">Planification horaire : activer, suspendre, voir les exécutions et leur état</p>
+<pre><code>docker compose exec airflow-apiserver airflow dags unpause novashop_etl1_csv_oltp
+docker compose exec airflow-apiserver airflow dags pause novashop_etl1_csv_oltp
+docker compose exec airflow-apiserver airflow dags list-runs novashop_etl1_csv_oltp</code></pre>
+<p class="groupe">Contrôler : volumes, journal, rejets, registre des lots</p>
+<pre><code>docker compose run --rm -T airflow-cli python -m novashop.verification
+Import-Csv logs_etl\etl_log.csv -Encoding UTF8 |
+  Where-Object pipeline -eq novashop_etl1_csv_oltp | Select-Object -Last 10 |
+  Format-Table etape, fichier_entree, lignes_traitees, lignes_rejetees, statut, message
+Get-ChildItem rejects -Recurse -Filter *.csv
+docker compose exec postgres-data psql -U postgres -d olap -c "TABLE ops.lots"</code></pre>
+<p class="groupe">Tester les règles du brief seules, puis vider les données (structure conservée)</p>
+<pre><code>docker compose run --rm airflow-cli python -m pytest tests/unit/test_regles.py -p no:cacheprovider -q
+docker compose run --rm airflow-cli python bootstrap/vider_donnees.py</code></pre>
+</div>
+
+<h3>4.5 Étape 3 · Entrepôt dbt</h3>
+<div class="carte">
+<p class="groupe">Vérifier dbt et lister le projet</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner debug
+docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner ls --resource-type model snapshot</code></pre>
+<p class="groupe">Mettre l'entrepôt à jour sans Airflow (copie, puis les 4 phases dbt)</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.etl2.entrepot</code></pre>
+<p class="groupe">Lancer une seule commande dbt</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner snapshot
+docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner run --select marts
+docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner test --select dim_client</code></pre>
+<p class="groupe">Interroger l'entrepôt</p>
+<pre><code>docker compose exec postgres-data psql -U postgres -d olap -c "SELECT count(*) FROM marts.dim_client"
+docker compose exec postgres-data psql -U ana_chloe -d olap -c "\dt marts.*"</code></pre>
+</div>
+
+<h3>4.6 Étape 4 · ETL 2 et chaîne complète</h3>
+<div class="carte">
+<p class="groupe">Lancer l'ETL 2 seul (sans nouveau lot, il ne change rien) et voir ses exécutions</p>
+<pre><code>python scripts/lancer_dag.py novashop_etl2_oltp_olap
+docker compose exec airflow-apiserver airflow dags list-runs novashop_etl2_oltp_olap</code></pre>
+<p class="groupe">Ses lignes de journal (15 par lot) et les logs détaillés des dernières tâches</p>
+<pre><code>Import-Csv logs_etl\etl_log.csv -Encoding UTF8 |
+  Where-Object pipeline -eq novashop_etl2_oltp_olap | Select-Object -Last 15 |
+  Format-Table etape, cible, lignes_traitees, lignes_rejetees, statut, message
+Get-ChildItem logs\dag_id=* -Recurse -Filter attempt=*.log | Sort-Object LastWriteTime |
+  Select-Object -Last 5 -ExpandProperty FullName</code></pre>
+<p class="groupe">⚠ Tout rejouer depuis des données vides : lot 1, lot 2, relance, sauvegardes</p>
+<pre><code>python scripts/e2e.py --oui</code></pre>
+</div>
+
+<h3>4.7 Étape 5 · Sauvegardes</h3>
+<div class="carte">
+<p class="groupe">Voir la planification, sauvegarder tout de suite</p>
+<pre><code>docker compose exec backup crontab -l
+docker compose exec backup bash /opt/backup/sauvegarde.sh complete
+docker compose exec backup bash /opt/backup/sauvegarde.sh partielle</code></pre>
+<p class="groupe">Prouver qu'une sauvegarde se restaure (la plus récente de chaque type)</p>
+<pre><code>docker compose exec backup bash /opt/backup/test_restauration.sh complete
+docker compose exec backup bash /opt/backup/test_restauration.sh partielle</code></pre>
+<p class="groupe">Lister les fichiers, lire le journal</p>
+<pre><code>Get-ChildItem backups\full, backups\partial | Format-Table Name, Length, LastWriteTime
+Import-Csv backups\backup_log.csv -Encoding UTF8 |
+  Format-Table horodatage, operation, type, statut, message
+docker compose logs backup</code></pre>
+<p class="groupe">Contre-épreuves : cron déclenche bien (environ 1 minute), un fichier altéré est refusé</p>
+<pre><code>docker compose exec backup bash /opt/backup/verifier_cron.sh
+docker compose exec backup bash /opt/backup/verifier_alteration.sh</code></pre>
+<p class="groupe">Rétention : voir ce qui serait supprimé, puis l'appliquer</p>
+<pre><code>docker compose exec backup bash /opt/backup/purge.sh --simulation
+docker compose exec backup bash /opt/backup/purge.sh</code></pre>
+</div>
+
+<h3>4.8 Étape 6 · Niveaux de service</h3>
+<div class="carte">
+<p class="groupe">Recharger les journaux dans ops et mesurer les objectifs (sinon automatique à HH:50)</p>
+<pre><code>python scripts/lancer_dag.py novashop_supervision_sla</code></pre>
+<p class="groupe">Lire les indicateurs dans le terminal (mêmes chiffres que Grafana)</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.supervision</code></pre>
+<p class="groupe">Alertes : la liste, puis la prise en charge de l'alerte n° 3</p>
+<pre><code>docker compose exec postgres-data psql -U postgres -d olap -c "SELECT incident_id, origine, etape, etat, delai_ouvre FROM ops.v_incidents ORDER BY 1"
+python scripts/lancer_dag.py novashop_acquitter_incident -p incident_id=3 -p par=alice</code></pre>
+<p class="groupe">Tableau de bord, santé de Grafana</p>
+<pre><code>Start-Process http://localhost:3000/d/novashop-sla
+Invoke-RestMethod http://127.0.0.1:3000/api/health</code></pre>
+<p class="groupe">Changer une cible : modifier <code>bootstrap/sql/50_olap_supervision.sql</code>, puis</p>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+</div>
+
+<h3>4.9 Étape 7 · RGPD et maintenance</h3>
+<div class="carte">
+<p class="groupe">Droit d'accès : tout ce que la chaîne détient sur le client 56, dans exports_rgpd/</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd exporter 56</code></pre>
+<p class="groupe">⚠ Droit à l'effacement (irréversible, demande confirmation), puis contrôle : 0 partout</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd anonymiser 56 --reference DEM-2026-001
+docker compose run --rm airflow-cli python -m novashop.rgpd controler 56</code></pre>
+<p class="groupe">Registre des clients anonymisés</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd registre</code></pre>
+<p class="groupe">Maintenance tout de suite (sinon le dimanche à 05:20), puis la documentation de l'entrepôt</p>
+<pre><code>python scripts/lancer_dag.py novashop_maintenance
+Start-Process dbt\novashop\documentation\index.html</code></pre>
+</div>
+
+<h3>4.10 Étape 8 · Exploitation et incidents</h3>
+<div class="carte">
+<p class="groupe">⚠ Entrepôt perdu ou corrompu : restauration réelle (l'ancienne base est conservée)</p>
+<pre><code>python scripts/restaurer_entrepot.py
+<span class="com"># après validation, supprimer l'ancienne base (nom affiché à la fin du script)</span>
+docker compose exec postgres-data psql -U postgres -c "DROP DATABASE olap_avant_restauration_AAAAMMJJ_HHMMSS"</code></pre>
+<p class="groupe">Production perdue : la recréer, puis recharger le DERNIER lot seulement</p>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/bootstrap.py
+python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2</code></pre>
+<p class="groupe">Effacements RGPD à rejouer (déjà fait par le script de restauration)</p>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd reappliquer</code></pre>
+<p class="groupe">Les documents d'exploitation</p>
+<pre><code>Get-ChildItem docs\*.md
+Start-Process docs\RUNBOOK.md</code></pre>
+</div>
+</div>
+
+<!-- ============================================================ 5. FONCTIONNEMENT -->
+<h2 class="nouvelle-page">5. Fonctionnement de la chaîne</h2>
+
+<h3>5.1 Bases, schémas et droits (étape 1)</h3>
+<table>
+  <tr><th>Base.schéma</th><th>Contenu</th><th>Écrit par</th><th>Lisible par l'analyst</th></tr>
+  <tr><td><code>oltp.public</code></td><td>categories, produits, clients, ventes (clés, contraintes)</td><td>ETL 1</td><td>non (connexion refusée)</td></tr>
+  <tr><td><code>olap.raw</code></td><td>Copie conforme de l'OLTP</td><td>ETL 2 (Python)</td><td>non</td></tr>
+  <tr><td><code>olap.snapshots</code></td><td>Historique SCD2 : <code>snap_clients</code>, <code>snap_produits</code></td><td>dbt</td><td>non</td></tr>
+  <tr><td><code>olap.staging</code></td><td>Vues de mise en forme</td><td>dbt</td><td>non</td></tr>
+  <tr><td><code>olap.marts</code></td><td>Flocon : <code>dim_client</code>, <code>dim_produit</code>, <code>dim_categorie</code>, <code>dim_date</code>, <code>fct_ventes</code></td><td>dbt</td><td class="ok">oui</td></tr>
+  <tr><td><code>olap.ops</code></td><td>Registre des lots, journaux, incidents</td><td>chaîne</td><td class="ok">oui</td></tr>
+</table>
+<p>Le rôle <code>engineer</code> possède les deux bases et tout ce qu'elles contiennent, sans être superutilisateur. Le rôle <code>analyst</code> ne peut que lire <code>marts</code> et <code>ops</code>. Les engineers travaillent sous le rôle de groupe : ce qu'ils créent appartient à <code>engineer</code>, et leur nom reste tracé dans <code>session_user</code>.</p>
+
+<h3>5.2 ETL 1 : des CSV à l'OLTP (étape 2)</h3>
+<p>Un lot est un dossier <code>sources/lotN/</code> qui contient le témoin <code>_READY</code>, déposé en dernier. À chaque exécution, le DAG <code>novashop_etl1_csv_oltp</code> traite <strong>un</strong> lot : le plus ancien qui n'est pas terminé, ou celui que désigne le paramètre <code>lot</code>.</p>
+<table>
+  <tr><th>Tâche</th><th>Ce qu'elle fait</th></tr>
+  <tr><td><code>detecter_lot</code></td><td>Choisit le lot et l'inscrit <code>en_cours</code> dans <code>ops.lots</code>. Sans lot prêt, le run s'arrête là.</td></tr>
+  <tr><td><code>valider_fichiers</code></td><td>Contrôle l'encodage et l'en-tête de chaque fichier, <strong>avant tout chargement</strong>. Une colonne en trop est ignorée et signalée ; une colonne manquante bloque le lot.</td></tr>
+  <tr><td><code>charger_categories</code> → <code>charger_produits</code><br><code>charger_clients</code> → <code>charger_ventes</code></td><td>Appliquent les règles du brief §4 et écrivent les rejets à part. Puis ils chargent l'OLTP en une transaction par fichier. L'ordre suit les clés étrangères.</td></tr>
+  <tr><td><code>declencher_etl2</code></td><td>Lance l'ETL 2 et attend sa fin (étape 4).</td></tr>
+  <tr><td><code>cloturer_lot</code> / <code>signaler_echec_lot</code></td><td>Marquent le lot <code>ok</code>, ou <code>erreur</code> si une étape a échoué. Un lot en erreur est repris au run suivant, et les lots suivants l'attendent.</td></tr>
+</table>
+<h4>Les règles appliquées</h4>
+<table>
+  <tr><th>Fichier</th><th>Règles</th></tr>
+  <tr><td>tous</td><td>Lecture en texte (le 0 de « 06000 » est conservé), espaces superflus retirés, <code>date_traitement</code> = heure du traitement.</td></tr>
+  <tr><td>clients</td><td>Doublons : on garde la version valide la plus récente. Téléphone vide → <code>NULL</code> (sans rejet). E-mail mis en minuscules <em>puis</em> contrôlé. <code>NOM</code> en majuscules, <code>Prénom</code> avec une initiale. Code postal de 5 chiffres. Dates valides.</td></tr>
+  <tr><td>catégories</td><td>Libellé nettoyé et non vide.</td></tr>
+  <tr><td>produits</td><td>Prix décimal à 2 chiffres, strictement positif. Catégorie existante dans l'OLTP.</td></tr>
+  <tr><td>ventes</td><td>Client et produit existants. Quantité entière &gt; 0. Date valide et pas dans le futur. Montant = quantité × prix, à 0,01 près. Vente déjà présente : ignorée.</td></tr>
+</table>
+<p><strong>Chargement.</strong> Une ligne n'est réécrite que si l'une de ses valeurs change (upsert conditionnel). Relancer un lot ne modifie donc rien, et <code>date_traitement</code> indique le lot qui a écrit la ligne. Les ventes sont en insertion seule.</p>
+<p><strong>Traces.</strong> Chaque ligne rejetée va dans <code>rejects/lotN/</code>, avec ses valeurs d'origine et son motif. Chaque étape ajoute une ligne par fichier dans <code>logs_etl/etl_log.csv</code>, avec les colonnes du brief §7.</p>
+
+<h3>5.3 L'entrepôt dbt (étape 3)</h3>
+<ul>
+  <li><strong>Snapshots</strong> (<code>snap_clients</code>, <code>snap_produits</code>) : stratégie <code>check</code> sur les colonnes métier. Une version n'est créée que si une valeur change. <code>date_traitement</code> et <code>updated_at</code> n'entrent pas dans la comparaison.</li>
+  <li><strong>Dimensions</strong> :
+    <ul>
+      <li><code>dim_client</code> et <code>dim_produit</code> sont de type 2 : une ligne par version, avec <code>valide_du</code>, <code>valide_au</code> (31/12/9999 pour la version courante) et <code>est_courant</code> ;</li>
+      <li><code>dim_categorie</code> est de type 1 : un libellé corrigé écrase l'ancien ;</li>
+      <li><code>dim_date</code> compte un jour par ligne entre la première et la dernière vente.</li>
+    </ul></li>
+  <li><strong>Fait</strong> <code>fct_ventes</code> : insertion seule. Chaque vente est rattachée à la version courante du client et du produit au moment du chargement.</li>
+  <li><strong>Contrats</strong> : les noms et types des colonnes exposées aux analystes sont figés. Un changement de la source casse la construction au lieu de modifier l'interface.</li>
+  <li><strong>32 tests</strong> : 18 sur les sources, lancés avant le snapshot pour qu'aucune donnée douteuse n'entre dans l'historique. 14 après les modèles : unicité, relations du flocon, une seule version courante, périodes sans chevauchement, montants cohérents, réconciliation OLTP/OLAP.</li>
+</ul>
+
+<h3>5.4 ETL 2 et enchaînement (étape 4)</h3>
+<p>Le DAG <code>novashop_etl2_oltp_olap</code> copie les 4 tables de l'OLTP vers <code>olap.raw</code>, en parallèle. Il enchaîne ensuite <code>dbt_test_sources</code> → <code>dbt_snapshot</code> → <code>dbt_run</code> → <code>dbt_test</code>. L'ETL 1 le déclenche et attend sa fin avant de clôturer le lot. Chaque table copiée et chaque nœud dbt ajoutent leur ligne au journal : 15 lignes par lot.</p>
+<div class="encadre attention"><span class="titre">Limite connue</span>Les tests de l'entrepôt passent après la construction des tables. Une donnée fautive qui contournerait l'ETL 1 serait signalée, avec alerte et ligne d'erreur, mais une fois déjà présente dans les marts. C'est pourquoi les règles du brief sont appliquées dès l'ETL 1.</div>
+
+<h3>5.5 Sauvegardes (étape 5)</h3>
+<p>Le conteneur <code>backup</code> sauvegarde l'entrepôt avec <code>pg_dump</code>, selon la planification de <code>scripts/backup/crontab</code> (fuseau Europe/Paris) :</p>
+<table>
+  <tr><th>Opération</th><th>Contenu</th><th>Quand (cron)</th><th>Conservation</th></tr>
+  <tr><td>Sauvegarde complète</td><td>Toute la base <code>olap</code>, dans <code>backups/full/</code></td><td>Chaque nuit à 02:30</td><td>14 jours</td></tr>
+  <tr><td>Sauvegarde partielle</td><td>Schéma <code>snapshots</code> (l'historique), dans <code>backups/partial/</code></td><td>Toutes les 6 h : 00:45, 06:45, 12:45, 18:45</td><td>7 jours</td></tr>
+  <tr><td>Test de restauration</td><td>Dernière complète, puis dernière partielle</td><td>Le dimanche, à 03:30 et 03:45</td><td>—</td></tr>
+  <tr><td>Purge</td><td>Applique la rétention ; les 3 plus récentes de chaque type sont toujours gardées</td><td>Chaque nuit à 04:15</td><td>—</td></tr>
+</table>
+<p>Les fichiers sont horodatés : <code>olap_complete_AAAAMMJJ_HHMMSS.dump</code> et <code>olap_snapshots_AAAAMMJJ_HHMMSS.dump</code>, chacun avec son empreinte <code>.sha256</code>.</p>
+<ul>
+  <li><strong>Deux fréquences.</strong> L'historique des snapshots n'existe nulle part ailleurs : on accepte d'en perdre au plus 6 heures, contre 24 heures pour le reste de l'entrepôt, que dbt sait reconstruire.</li>
+  <li><strong>Aucun mot de passe dans les scripts ni dans les commandes.</strong> Le compte <code>svc_backup</code> lit tout sans pouvoir rien écrire. Son mot de passe n'est que dans un fichier <code>.pgpass</code> : le bootstrap l'écrit dans <code>secrets/pgpass</code>, Docker le monte comme secret, et chaque script le recopie en 0600, car <code>libpq</code> refuse un <code>.pgpass</code> lisible par d'autres.</li>
+  <li><strong>Des fichiers toujours complets.</strong> Le dump est au format <em>custom</em> de <code>pg_dump</code>, compressé, dont on peut ne restaurer qu'une partie. Il est écrit dans un fichier <code>.part</code>, renommé à la fin, et accompagné de son empreinte <code>.sha256</code>. Il contient des données personnelles : droits 0600.</li>
+  <li><strong>Une restauration réellement testée.</strong> <code>svc_restore</code>, qui peut créer une base mais n'a aucun accès à <code>olap</code>, restaure le fichier dans une base jetable, <code>olap_restore_test</code>. Il vérifie que chaque table contient exactement les lignes du fichier, puis supprime la base. La durée mesurée donne un ordre de grandeur du temps de reprise.</li>
+  <li><strong>Des horaires décalés de l'heure pile</strong>, moment où l'ETL 1 cherche un nouveau lot.</li>
+  <li><strong>Des traces</strong> : une ligne par opération dans <code>backups/backup_log.csv</code>, rechargé chaque heure dans <code>ops.backup_log</code> pour les indicateurs de l'étape 6. Le détail est dans <code>backups/logs/sauvegardes.log</code> et dans <code>docker compose logs backup</code>.</li>
+</ul>
+<div class="encadre attention"><span class="titre">Ce que les sauvegardes ne couvrent pas</span>Les fichiers restent sur le même disque que les bases : pour respecter la règle 3-2-1, copier <code>backups/</code> sur un autre support (runbook, § 4). Remplacer réellement la base <code>olap</code> par une sauvegarde, après un incident, est une procédure distincte, outillée à l'étape 8 (5.8).</div>
+
+<h3>5.6 Niveaux de service et supervision (étape 6)</h3>
+<p>Le brief (§10) demande une définition du SLA avec nos mots, quelques indicateurs mesurables avec une cible chacun, et un tableau de bord. Le détail est dans <code>docs/SLA.md</code>.</p>
+<ul>
+  <li><strong>SLI</strong> : une mesure, par exemple le pourcentage d'étapes réussies sur 30 jours. <strong>SLO</strong> : la cible interne de cette mesure, par exemple au moins 95 %. <strong>SLA</strong> : l'engagement pris envers les analystes, bâti sur les SLO mais moins exigeant, pour garder une marge (4 h au lieu de 2 h pour la mise à disposition d'un lot, par exemple).</li>
+</ul>
+<table>
+  <tr><th>Indicateur</th><th>Objectif</th><th>Indicateur</th><th>Objectif</th></tr>
+  <tr><td>1. Fraîcheur : lot disponible moins de 2 h après son dépôt</td><td>≥ 95 %</td><td>7. Alertes prises en charge en moins de 4 h ouvrées</td><td>100 %</td></tr>
+  <tr><td>2. Réussite des étapes (30 jours)</td><td>≥ 95 %</td><td>8. Sauvegardes et restaurations réussies (7 jours)</td><td>100 %</td></tr>
+  <tr><td>3. Durée d'un lot, 95e centile</td><td>≤ 10 min</td><td>9. Âge de la dernière sauvegarde complète</td><td>≤ 26 h</td></tr>
+  <tr><td>4. Lignes rejetées</td><td>≤ 2 %</td><td>10. Âge de la dernière sauvegarde de l'historique</td><td>≤ 7 h</td></tr>
+  <tr><td>5. Tests dbt réussis</td><td>100 %</td><td>11. Âge du dernier test de restauration</td><td>≤ 8 jours</td></tr>
+  <tr><td>6. Réconciliation OLTP → entrepôt (volumes identiques)</td><td>100 %</td><td></td><td></td></tr>
+</table>
+<ul>
+  <li><strong>Calcul.</strong> Des vues SQL du schéma <code>ops</code> : <code>ops.v_sli</code> rend, pour chaque indicateur, sa valeur, sa cible, l'état (tenu ou non) et le budget d'erreur consommé. Les cibles sont dans la table <code>ops.slo</code>, remplie par le bootstrap. Aucune vue ne dépend d'une table de dbt, que dbt recrée à chaque passage : la réconciliation passe par une fonction, qui ne renvoie que quatre comptages.</li>
+  <li><strong>Supervision.</strong> Le DAG <code>novashop_supervision_sla</code> tourne à HH:50, après l'ETL 1 (HH:00) et les sauvegardes. <code>ingerer_etl_log</code> et <code>ingerer_backup_log</code> rechargent les deux journaux dans <code>ops</code>, en une transaction chacun (<code>TRUNCATE</code> + <code>COPY</code>) : rejouable, et un lecteur ne voit jamais une table vide. <code>verifier_slo</code> mesure les 11 indicateurs et les historise dans <code>ops.slo_historique</code>.</li>
+  <li><strong>Alertes et incidents.</strong> Un objectif qui <em>passe</em> au rouge ouvre un incident et envoie une alerte, une seule fois tant qu'il reste rouge. Un échec de tâche ouvre lui aussi un incident. Chaque message donne le numéro de l'incident.</li>
+  <li><strong>Délai de réaction.</strong> La personne qui prend l'alerte lance le DAG <code>novashop_acquitter_incident</code>, depuis son formulaire dans l'interface ou en ligne de commande. Le délai jusqu'à cette prise en charge, en heures ouvrées (lundi-vendredi, 9 h-18 h), alimente l'indicateur 7.</li>
+  <li><strong>Grafana.</strong> Il lit l'entrepôt avec <code>svc_grafana</code> : rôle analyst, transactions en lecture seule, requêtes limitées à 30 s, aucun accès à <code>raw</code> ni aux données personnelles. Le tableau de bord est versionné en JSON dans <code>docker/grafana/dashboards/</code> ; il n'est pas modifiable depuis l'interface.</li>
+</ul>
+
+<h3>5.7 RGPD et maintenance (étape 7)</h3>
+<p>Le registre du traitement, l'inventaire des données personnelles et les procédures sont dans <code>docs/RGPD.md</code>. Les données du brief sont fictives : c'est ce qui permet de les versionner.</p>
+<ul>
+  <li><strong>Minimisation.</strong> <code>dim_client</code>, que lit l'analyst, n'a ni téléphone ni date de naissance. Le journal, les erreurs et les alertes ne citent jamais une valeur de client.</li>
+  <li><strong>Droit d'accès.</strong> <code>python -m novashop.rgpd exporter</code> rassemble dans un fichier JSON la fiche de production, les achats, toutes les versions de l'historique, les lignes rejetées et l'éventuel effacement.</li>
+  <li><strong>Droit à l'effacement.</strong> <code>anonymiser</code> remplace l'identité par des valeurs neutres partout où elle est copiée : <code>raw</code>, <strong>toutes les versions</strong> de <code>snap_clients</code>, <code>dim_client</code>, la production, puis les fichiers de rejets. Le <code>client_id</code> et les ventes restent : les chiffres ne changent pas. Le client est inscrit dans <code>oltp.public.rgpd_effacements</code>.</li>
+  <li><strong>Pas de retour par un lot.</strong> L'ETL 1 lit ce registre à chaque chargement des clients : si un lot renvoie l'identité d'un client effacé, elle est anonymisée avant d'entrer dans la base. Le snapshot ne voit donc aucun changement et ne crée pas de version.</li>
+  <li><strong>Ce qui reste.</strong> Les sauvegardes déjà faites expirent en 14 jours au plus. Les fichiers livrés relèvent du système source, à qui la demande doit être transmise.</li>
+</ul>
+<table>
+  <tr><th>Tâche du DAG novashop_maintenance (dimanche 05:20)</th><th>Rôle</th></tr>
+  <tr><td><code>conservation_rgpd</code></td><td>Anonymise les clients sans achat ni mise à jour depuis 3 ans (aucun sur les données du brief)</td></tr>
+  <tr><td><code>vacuum_oltp</code>, <code>vacuum_olap</code></td><td><code>VACUUM (ANALYZE)</code> : place libérée, statistiques à jour pour le planificateur</td></tr>
+  <tr><td><code>purger_rejets</code></td><td>Supprime les fichiers de rejets de plus de 30 jours</td></tr>
+  <tr><td><code>archiver_journal</code></td><td>Déplace les lignes du journal de plus d'un an vers <code>logs_etl/archives/etl_log_&lt;année&gt;.csv</code></td></tr>
+  <tr><td><code>documenter_dbt</code></td><td>Documentation de l'entrepôt en un fichier : <code>dbt/novashop/documentation/index.html</code></td></tr>
+  <tr><td><code>mesurer_capacite</code></td><td>Taille des bases et des dossiers dans <code>ops.capacite</code>, affichée dans Grafana</td></tr>
+</table>
+
+<h3>5.8 Exploitation et incidents (étape 8)</h3>
+<table>
+  <tr><th>Document</th><th>Contenu</th></tr>
+  <tr><td><code>docs/RUNBOOK.md</code></td><td>Démarrer et mettre à jour, passer un lot, réagir à une alerte (tableau des causes par étape), sauvegardes et copie hors du poste, restauration, comptes et secrets, demandes RGPD, tâches périodiques</td></tr>
+  <tr><td><code>docs/DECISIONS.md</code></td><td>13 décisions structurantes : contexte, décision, conséquences</td></tr>
+  <tr><td><code>docs/SLA.md</code>, <code>docs/RGPD.md</code></td><td>Étapes 6 et 7</td></tr>
+  <tr><td><code>docs/PLAN_ARCHITECTURE.md</code></td><td>Architecture détaillée, avec les écarts constatés à chaque étape</td></tr>
+</table>
+<p><strong>Restaurer l'entrepôt.</strong> <code>scripts/restaurer_entrepot.py</code> enchaîne :</p>
+<ol>
+  <li>vérification des empreintes SHA-256 ;</li>
+  <li>arrêt du scheduler, du triggerer, de Grafana et des sauvegardes ;</li>
+  <li>restauration de la dernière complète dans une base neuve, <code>olap_restauree</code>, puis de la partielle par-dessus si elle est plus récente ;</li>
+  <li>contrôle des volumes, puis échange des noms : l'ancienne base devient <code>olap_avant_restauration_&lt;date&gt;</code> et reste disponible ;</li>
+  <li>bootstrap (droits de connexion), redémarrage des services ;</li>
+  <li>réapplication des effacements RGPD, puis ETL 2.</li>
+</ol>
+<p>Les effacements sont rejoués <strong>avant</strong> l'ETL 2 : la sauvegarde peut être plus ancienne qu'un effacement, alors que le registre est dans la production, non restaurée. Sans cela, le snapshot verrait l'anonymisation comme un changement : il créerait une version anonyme, mais garderait l'ancienne, identifiable.</p>
+<p><strong>Reconstruire la production.</strong> L'OLTP n'est pas sauvegardé : chaque lot contient l'état complet des fichiers, donc le dernier lot suffit. Rejouer les lots plus anciens ferait au contraire croire au snapshot que les clients reviennent à d'anciennes valeurs.</p>
+
+<!-- ============================================================ 6. FAIRE PASSER UN LOT -->
+<h2 class="nouvelle-page">6. Faire passer un lot</h2>
+<pre><code><span class="com"># 1. le lot arrive dans sources/lot1/ (copie des CSV, puis témoin _READY)</span>
+python scripts/arrive.py lot1
+<span class="com"># 2. ETL 1 puis ETL 2 pour le plus ancien lot prêt ; affiche l'état de chaque tâche à la fin</span>
+python scripts/lancer_dag.py novashop_etl1_csv_oltp
+<span class="com"># retraiter un lot précis</span>
+python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2</code></pre>
+<p>Compter environ une minute par lot. Dans l'interface Airflow, la vue <em>Graph</em> du DAG montre l'avancement tâche par tâche, et le log de chaque tâche détaille ce qui a été fait. On peut aussi déclencher depuis l'interface (<em>Trigger</em>) : le formulaire propose le paramètre <code>lot</code>.</p>
+<table>
+  <tr><th>Quoi</th><th>Où regarder</th></tr>
+  <tr><td>Une ligne par fichier, table copiée ou nœud dbt, et par étape</td><td><code>logs_etl/etl_log.csv</code></td></tr>
+  <tr><td>Lignes rejetées, avec motif et valeurs d'origine</td><td><code>rejects/&lt;lot&gt;/&lt;fichier&gt;_rejets_&lt;horodatage&gt;.csv</code></td></tr>
+  <tr><td>État de chaque lot</td><td>Table <code>ops.lots</code> de la base <code>olap</code></td></tr>
+  <tr><td>Détail d'une tâche, alertes</td><td>Interface Airflow, ou dossier <code>logs/</code></td></tr>
+  <tr><td>Indicateurs de service, alertes ouvertes, dernières erreurs</td><td>Tableau de bord Grafana, <code>http://localhost:3000/d/novashop-sla</code> (rechargé à HH:50)</td></tr>
+</table>
+<div class="encadre astuce"><span class="titre">Mettre l'entrepôt à jour sans Airflow</span>Utile pour déboguer :
+<code>docker compose run --rm airflow-cli python -m novashop.etl2.entrepot</code>. Cette commande fait exactement l'enchaînement de l'ETL 2 : la copie, puis les 4 phases dbt.</div>
+<div class="encadre attention"><span class="titre">Repartir de zéro</span>
+<code>docker compose run --rm airflow-cli python bootstrap/vider_donnees.py</code>. Ce script vide l'OLTP (registre des effacements RGPD compris), <code>raw</code>, le registre des lots, l'historique dbt, les lots arrivés et les rejets, et il archive le journal. Les rôles, les tables et Airflow sont conservés. Il demande confirmation.</div>
+
+<!-- ============================================================ 7. VÉRIFICATIONS -->
+<h2 class="nouvelle-page">7. Vérifications, étape par étape</h2>
+<p>Les requêtes SQL se lancent dans le conteneur PostgreSQL, en accès administrateur local :</p>
+<pre><code>docker compose exec postgres-data psql -U postgres -d oltp -c "requête"     <span class="com"># ou -d olap</span></code></pre>
+
+<h3>7.1 Étape 1 : socle</h3>
+<div class="verif"><h4><span class="etiquette">V1.1</span>Les services sont sains</h4>
+<pre><code>docker compose ps
+Invoke-RestMethod http://127.0.0.1:8080/api/v2/monitor/health</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Huit services <code>healthy</code>, dont <code>backup</code> (étape 5) et <code>grafana</code> (étape 6). L'API indique <code>healthy</code> pour <code>metadatabase</code>, <code>scheduler</code>, <code>triggerer</code> et <code>dag_processor</code>.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V1.2</span>Le bootstrap se relance sans risque</h4>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Tous les objets « existent », rien n'est recréé ni supprimé, puis <code>Bootstrap terminé.</code></div></div>
+
+<div class="verif"><h4><span class="etiquette">V1.3</span>Les droits du brief (§8)</h4>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/verifier_droits.py</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu : 8 contrôles [OK]</span>
+<ul>
+  <li>L'analyst lit l'OLAP (5 000 lignes dans <code>marts.fct_ventes</code> après le lot 2), mais ne peut pas y écrire.</li>
+  <li>Il ne peut pas se connecter à l'OLTP (<code>permission denied for database "oltp"</code>) et ne lit ni <code>raw</code> ni <code>snapshots</code>.</li>
+  <li>L'engineer crée, modifie et supprime une table dans les deux bases. Aucun des deux rôles n'est superutilisateur.</li>
+</ul></div>
+<p>Avec un compte nominatif (mot de passe demandé) : <code>... verifier_droits.py --analyste ana_chloe --ingenieur eng_alice</code>. Pour une démonstration en direct, sans mot de passe, par le socket local du conteneur :</p>
+<pre><code>docker compose exec postgres-data psql -U ana_chloe -d olap -c "SELECT count(*) FROM marts.fct_ventes"     <span class="com"># 5000</span>
+docker compose exec postgres-data psql -U ana_chloe -d olap -c "INSERT INTO marts.dim_categorie VALUES (99, 'x')"
+<span class="com">#   → ERROR: permission denied for table dim_categorie</span>
+docker compose exec postgres-data psql -U ana_chloe -d oltp
+<span class="com">#   → FATAL: permission denied for database "oltp"</span></code></pre>
+<p class="petit">Sous PowerShell, ces refus s'affichent en rouge, avec une mention <code>NativeCommandError</code> : c'est le résultat attendu.</p></div>
+
+<div class="verif"><h4><span class="etiquette">V1.4</span>Airflow exécute bien les tâches</h4>
+<pre><code>python scripts/lancer_dag.py novashop_controle_connexions</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>success</code>. Chaque tâche vérifie qu'elle se connecte à sa base sous le rôle <code>engineer</code>.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V1.5</span>Aucun secret dans Git</h4>
+<pre><code>git check-ignore -v .env secrets/pgpass secrets/mots_de_passe_initiaux.txt</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Une ligne par fichier, qui cite la règle de <code>.gitignore</code> qui l'exclut.</div></div>
+
+<h3>7.2 Étape 2 : ETL 1 (CSV → OLTP)</h3>
+<div class="verif"><h4><span class="etiquette">V2.1</span>Chaque règle du brief est testée</h4>
+<p>Les vrais lots ne déclenchent presque aucun rejet. Le dossier <code>tests/fixtures/lot_anomalies/</code> contient donc un lot fabriqué, où chaque ligne enfreint une règle précise : e-mail invalide, code postal « 6000 », prix à 0, catégorie inexistante, vente datée de demain, montant faux, doublons… La commande du 3.9 vérifie le motif de chaque rejet, ligne par ligne.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>75 passed</code>, dont <code>test_regles.py</code> et <code>test_donnees_reelles.py</code>. Ce dernier retrouve exactement 500 / 80 / 8 sur le lot 1 et 550 / 85 / 9 / 5 000 sur le lot 2.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.2</span>Volumes de l'OLTP et nettoyage</h4>
+<pre><code>docker compose run --rm -T airflow-cli python -m novashop.verification</code></pre>
+<p>Cette commande affiche, en JSON, les volumes de l'OLTP et de l'entrepôt. Pour le nettoyage des clients :</p>
+<pre><code>SELECT bool_and(nom = upper(nom)) AS noms_majuscules,
+       count(*) FILTER (WHERE telephone IS NULL)        AS telephones_null,
+       count(*) FILTER (WHERE code_postal LIKE '0%')    AS cp_commencant_par_0,
+       count(*) FILTER (WHERE email &lt;&gt; lower(email))   AS emails_non_minuscules
+FROM clients;</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>
+<ul>
+  <li>Après le lot 1 : 8 catégories, 80 produits, 500 clients, 0 vente ; 37 codes postaux commencent par 0.</li>
+  <li>Après le lot 2 : 9 / 85 / 550 / 5 000 ; noms en majuscules = <code>true</code>, 10 téléphones <code>NULL</code>, 39 codes postaux en 0…, 0 e-mail hors minuscules.</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.3</span>Rejets motivés</h4>
+<pre><code>Get-ChildItem rejects -Recurse -Filter *.csv
+Import-Csv (Get-ChildItem rejects\lot1\*.csv)[0].FullName -Encoding UTF8 | Format-Table num_ligne, client_id, motif_rejet</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Lot 1 : 2 rejets, les clients 5 et 250, motif « doublon client_id (version plus ancienne) ». Lot 2 : 3 rejets (clients 33, 410, 520). Ce sont les doublons exacts annoncés par le brief.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.4</span>Journal des traitements (brief §7)</h4>
+<pre><code>Import-Csv logs_etl\etl_log.csv -Encoding UTF8 |
+  Format-Table pipeline, etape, fichier_entree, lignes_traitees, lignes_rejetees, statut, message</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>
+<ul>
+  <li>Les 12 colonnes du brief. 10 lignes par exécution de l'ETL 1 : <code>pipeline</code> = <code>dag_id</code>, <code>etape</code> = <code>task_id</code>, <code>fichier_entree</code> du type <code>sources/lot1/clients.csv</code>.</li>
+  <li>Lot 1 : <code>charger_clients</code> 500 traitées, 2 rejetées ; les ventes sont en <code>skip</code> (fichier absent au lot 1).</li>
+  <li>Lot 2 : <code>charger_clients</code> « insérées=50, mises à jour=45, inchangées=455 » ; <code>charger_produits</code> « insérées=5, mises à jour=10, inchangées=70 ».</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.5</span><code>date_traitement</code> indique le lot d'entrée de chaque ligne</h4>
+<pre><code>SELECT date_traitement, count(*) FROM clients GROUP BY 1 ORDER BY 1;</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Deux valeurs : 455 clients portent l'heure du lot 1 (inchangés depuis), 95 celle du lot 2 (50 nouveaux et 45 modifiés).</div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.6</span>Relancer un lot ne change rien</h4>
+<pre><code>python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Dans le journal : « insérées=0, mises à jour=0, inchangées=550 » pour les clients, et « insérées=0, ignorées (déjà présentes)=5000 » pour les ventes. Les volumes ne changent pas et <code>date_traitement</code> garde ses 2 valeurs.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V2.7</span>Un lot corrompu est refusé et signalé</h4>
+<pre><code>python scripts/arrive.py tests/fixtures/lot_entete_casse --sans-temoin
+python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot_entete_casse</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>
+<ul>
+  <li><code>valider_fichiers</code> est en <code>failed</code> et les chargements en <code>upstream_failed</code> : rien n'est écrit dans l'OLTP.</li>
+  <li>Le lot est marqué <code>erreur</code> dans <code>ops.lots</code>, et le journal contient la ligne « colonne(s) manquante(s) : libelle ».</li>
+  <li>Le log de la tâche contient l'alerte (ou Slack la reçoit), avec le pipeline <code>novashop_etl1_csv_oltp</code> et l'étape <code>valider_fichiers</code>.</li>
+</ul></div>
+<p>Nettoyage : supprimer <code>sources/lot_entete_casse/</code>, puis <code>DELETE FROM ops.lots WHERE lot = 'lot_entete_casse';</code> dans la base <code>olap</code>.</p></div>
+
+<h3>7.3 Étape 3 : entrepôt dbt</h3>
+<div class="verif"><h4><span class="etiquette">V3.1</span>dbt est opérationnel</h4>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner debug
+docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner ls --resource-type model snapshot</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>All checks passed!</code>, avec une connexion sous le rôle <code>engineer</code>. Puis 9 nœuds : 2 snapshots, 2 vues de staging, 4 dimensions, 1 fait.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V3.2</span>Les volumes attendus par le brief (§6)</h4>
+<pre><code>SELECT (SELECT count(*) FROM marts.dim_client)    AS dim_client,
+       (SELECT count(*) FROM marts.dim_produit)   AS dim_produit,
+       (SELECT count(*) FROM marts.dim_categorie) AS dim_categorie,
+       (SELECT count(*) FROM marts.fct_ventes)    AS fct_ventes,
+       (SELECT count(*) FROM marts.dim_date)      AS dim_date;          <span class="com">-- dans la base olap</span></code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Après le lot 1 : 500 / 80 / 8 / 0 / 0. Après le lot 2 : <strong>595 / 95 / 9 / 5 000 / 655</strong>.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V3.3</span>L'historique est consultable (brief §3)</h4>
+<pre><code>SELECT client_id, ville, adresse, valide_du, valide_au, est_courant
+FROM marts.dim_client WHERE client_id IN (3, 213) ORDER BY client_id, valide_du;
+
+SELECT p.produit_id, c.libelle AS categorie, p.est_courant
+FROM marts.dim_produit p JOIN marts.dim_categorie c USING (categorie_id)
+WHERE p.produit_id = 12 ORDER BY p.valide_du;</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>
+<ul>
+  <li><strong>Client 3</strong> : une version close à Toulouse, puis une version courante à Grenoble, jusqu'au 31/12/9999.</li>
+  <li><strong>Client 213</strong> : deux versions dans la même ville (Reims), dont seule l'adresse diffère.</li>
+  <li><strong>Produit 12</strong> : « Vêtements homme », puis « Sport et loisirs ».</li>
+  <li><strong>Catégorie 7</strong> : <code>dim_categorie</code> ne contient que « Sport et loisirs », sans historique (type 1).</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V3.4</span>Versions courantes et rattachement des ventes</h4>
+<pre><code>SELECT count(*) FROM marts.dim_client WHERE est_courant;                          <span class="com">-- 550</span>
+SELECT count(*) FROM (SELECT client_id FROM marts.dim_client GROUP BY 1 HAVING count(*) = 2) x;  <span class="com">-- 45</span>
+SELECT count(*) FROM marts.fct_ventes f
+  JOIN marts.dim_client  c USING (client_sk)
+  JOIN marts.dim_produit p USING (produit_sk)
+WHERE NOT (c.est_courant AND p.est_courant);                                       <span class="com">-- 0</span></code></pre></div>
+
+<div class="verif"><h4><span class="etiquette">V3.5</span>Les tests dbt passent, et un rejeu ne change rien</h4>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.etl2.entrepot</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>4 phases <code>ok</code> : <code>dbt_test_sources</code> PASS=18, <code>dbt_snapshot</code> PASS=2, <code>dbt_run</code> PASS=7, <code>dbt_test</code> PASS=14. Sans nouveau lot, les volumes de V3.2 ne bougent pas.</div></div>
+
+<h3>7.4 Étape 4 : chaîne complète</h3>
+<div class="verif"><h4><span class="etiquette">V4.1</span>L'ETL 1 déclenche l'ETL 2 et l'attend</h4>
+<p>Après un passage de lot avec <code>lancer_dag.py</code>, la liste des tâches affichée doit comprendre <code>declencher_etl2</code> en <code>success</code>. Dans l'interface, le DAG <code>novashop_etl2_oltp_olap</code> montre un run réussi pour chaque lot, avec les copies, puis les 4 phases dbt.</p></div>
+
+<div class="verif"><h4><span class="etiquette">V4.2</span>Le journal de l'ETL 2</h4>
+<div class="encadre attendu"><span class="titre">Résultat attendu : 15 lignes par lot</span>
+<ul>
+  <li>4 copies (<code>oltp.public.clients</code> → <code>olap.raw.clients</code>…).</li>
+  <li>Une synthèse « 18 réussis » pour <code>dbt_test_sources</code>, une synthèse « 14 réussis » pour <code>dbt_test</code>.</li>
+  <li>2 snapshots : au lot 2, <code>snap_clients</code> affiche 595 lignes et le message <code>INSERT 0 95</code>, soit 50 nouveaux clients et 45 nouvelles versions.</li>
+  <li>7 modèles, dont <code>fct_ventes</code> « INSERT 0 5000 ».</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V4.3</span>Test de bout en bout</h4>
+<pre><code>python scripts/e2e.py --oui</code></pre>
+<div class="encadre attention"><span class="titre">Attention</span>Ce test vide les données de la chaîne avant de tout rejouer.</div>
+<div class="encadre attendu"><span class="titre">Résultat attendu (environ 6 minutes)</span>Treize lignes <code>[OK]</code>, et un code de sortie à 0 :
+<ul>
+  <li>« volumes du brief » pour le lot 1, le lot 2 et la relance du lot 2, puis « 8 contrôles conformes » pour les droits ;</li>
+  <li>« fichier horodaté produit » pour la sauvegarde complète et pour la partielle ;</li>
+  <li>« volumes du lot 2 restaurés » pour la restauration de chacune (étape 5) ;</li>
+  <li>« le test de restauration l'a rejeté » pour le fichier altéré ;</li>
+  <li>« journaux dans ops, objectifs de la chaîne tenus » pour la supervision, et « tableau de bord servi » pour Grafana (étape 6) ;</li>
+  <li>« identité effacée partout, même après relance ; volumes inchangés » pour l'effacement RGPD du client 14, et « 7 tâches réussies » pour la maintenance (étape 7).</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V4.4</span>Un échec dans l'ETL 2 est signalé (démonstration)</h4>
+<pre><code><span class="com"># une vente au montant incohérent, glissée en contournant l'ETL 1</span>
+docker compose exec postgres-data psql -U postgres -d oltp -c "INSERT INTO public.ventes VALUES (999999, '2024-06-01', 1, 1, 1, 999.99, now())"
+python scripts/lancer_dag.py novashop_etl2_oltp_olap</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>
+<ul>
+  <li><code>dbt_test</code> est en <code>failed</code>.</li>
+  <li>L'alerte nomme le pipeline <code>novashop_etl2_oltp_olap</code>, l'étape <code>dbt_test</code> et le test « 1 en échec : montant_coherent ».</li>
+  <li>Le journal contient deux lignes <code>error</code> : la synthèse (13 réussis, 1 en échec) et le test en échec.</li>
+</ul></div>
+<p>Nettoyage : relancer <code>python scripts/e2e.py --oui</code>, qui repart de données vides.</p></div>
+
+<h3>7.5 Étape 5 : sauvegardes</h3>
+<div class="verif"><h4><span class="etiquette">V5.1</span>Le conteneur tourne et la planification est en place</h4>
+<pre><code>docker compose ps backup
+docker compose exec backup crontab -l</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>backup</code> est <code>healthy</code>. La crontab contient 5 tâches : complète à <code>30 2 * * *</code>, partielle à <code>45 */6 * * *</code>, tests de restauration le dimanche (<code>30 3 * * 0</code> et <code>45 3 * * 0</code>) et purge à <code>15 4 * * *</code>. Deux fréquences différentes, comme le demande le brief (§9).</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.2</span>Le mot de passe n'est que dans le <code>.pgpass</code> (brief §9)</h4>
+<pre><code>Select-String -Path scripts\backup\* -Pattern 'PGPASSWORD|--password|postgresql://'
+docker compose exec backup stat -c "%a %U %n" /root/.pgpass</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Aucune ligne pour la recherche : aucun script ni aucune commande ne porte de mot de passe. Puis <code>600 root /root/.pgpass</code>. Le test automatique <code>test_sauvegardes.py</code> refait cette recherche à chaque lancement des tests.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.3</span>Sauvegardes complète et partielle, en fichiers horodatés</h4>
+<pre><code>docker compose exec backup bash /opt/backup/sauvegarde.sh complete
+docker compose exec backup bash /opt/backup/sauvegarde.sh partielle
+Get-ChildItem backups\full, backups\partial</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu (après le lot 2)</span><code>OK : olap_complete_AAAAMMJJ_HHMMSS.dump, 15 tables</code> (environ 270 Ko), puis <code>OK : olap_snapshots_AAAAMMJJ_HHMMSS.dump, 2 tables</code> (environ 43 Ko). Chaque fichier a son <code>.sha256</code>. La sauvegarde prend moins d'une seconde.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.4</span>Une sauvegarde se restaure réellement (brief §9)</h4>
+<pre><code>docker compose exec backup bash /opt/backup/test_restauration.sh complete
+docker compose exec backup bash /opt/backup/test_restauration.sh partielle</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu (après le lot 2)</span>
+<ul>
+  <li>Complète : <code>OK : 15 tables et 12690 lignes restaurées, identiques au fichier</code>, avec <code>marts.dim_client=595</code>, <code>marts.fct_ventes=5000</code>, <code>snapshots.snap_clients=595</code> et <code>snapshots.snap_produits=95</code>.</li>
+  <li>Partielle : <code>OK : 2 tables et 690 lignes restaurées</code> (595 versions de clients et 95 de produits).</li>
+  <li>La base jetable <code>olap_restore_test</code> n'existe plus après le test.</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.5</span>Un fichier altéré est refusé</h4>
+<pre><code>docker compose exec backup bash /opt/backup/verifier_alteration.sh</code></pre>
+<p>Le script copie la dernière sauvegarde complète dans un dossier d'essai, la tronque de moitié, puis lance le test de restauration sur cette copie. Le vrai journal n'est pas touché.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Le test de restauration affiche <code>ÉCHEC : empreinte SHA-256 absente ou différente : fichier incomplet ou altéré</code>, puis le script conclut <code>OK : le fichier altéré a bien été refusé</code>. De même, une sauvegarde absente produit <code>ÉCHEC : aucune sauvegarde … à tester</code>, et une erreur de <code>pg_restore</code> fait échouer le test.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.6</span>cron déclenche réellement les sauvegardes</h4>
+<pre><code>docker compose exec backup bash /opt/backup/verifier_cron.sh
+docker compose logs backup --since 5m</code></pre>
+<p>Le script confie à cron une sauvegarde partielle pour la minute suivante, attend sa ligne dans le journal, puis remet la planification d'origine. Il vérifie ainsi que la tâche tourne aussi dans l'environnement réduit que cron fournit, et pas seulement à la main.</p>
+<div class="encadre attendu"><span class="titre">Résultat attendu (environ 1 minute)</span><code>OK : cron a lancé la sauvegarde (…, ok)</code>, puis <code>planification d'origine remise en place</code>. Le journal du conteneur montre la sauvegarde lancée par cron.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.7</span>Rétention</h4>
+<pre><code>docker compose exec backup bash /opt/backup/purge.sh --simulation</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>0 supprimée(s), N conservée(s) (rétention 14 jours, 3 plus récentes toujours gardées)</code> pour les complètes, et 7 jours pour les partielles. La règle elle-même est vérifiée par <code>test_sauvegardes.py</code>, sur des fichiers datés de 12 heures à 40 jours.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V5.8</span>Le journal des sauvegardes</h4>
+<pre><code>Import-Csv backups\backup_log.csv -Encoding UTF8 |
+  Format-Table horodatage, operation, type, statut, message</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Une ligne par opération (<code>sauvegarde</code>, <code>restauration</code>, <code>purge</code>), avec son type, sa durée et son statut, <code>ok</code> ou <code>error</code>. C'est la source des indicateurs 8 à 11 de l'étape 6.</div></div>
+
+<h3>7.6 Étape 6 : niveaux de service</h3>
+<div class="verif"><h4><span class="etiquette">V6.1</span>Grafana est sain et son tableau de bord provisionné</h4>
+<pre><code>docker compose ps grafana
+Invoke-RestMethod http://127.0.0.1:3000/api/health</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>grafana</code> est <code>healthy</code> ; l'API répond <code>database : ok</code> et <code>version : 13.3.2</code>. Dans l'interface (3.10), le tableau <strong>NovaShop — Niveaux de service</strong> s'ouvre sur la page d'accueil, et la source de données <em>NovaShop OLAP</em> est en lecture seule (<em>Connections</em> &gt; <em>Data sources</em>).</div></div>
+
+<div class="verif"><h4><span class="etiquette">V6.2</span>La supervision recharge les journaux</h4>
+<pre><code>python scripts/lancer_dag.py novashop_supervision_sla
+(Import-Csv backups\backup_log.csv).Count
+docker compose exec postgres-data psql -U postgres -d olap -c "SELECT count(*) FROM ops.backup_log"</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>ingerer_etl_log</code>, <code>ingerer_backup_log</code> et <code>verifier_slo</code> en <code>success</code>, en une dizaine de secondes. Les deux comptages sont égaux. Relancer le DAG ne crée aucun doublon : les tables sont remplacées, pas complétées.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V6.3</span>Onze indicateurs, chacun avec sa cible (brief §10)</h4>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.supervision</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu (après <code>scripts/e2e.py</code>)</span>Onze lignes <code>[tenu]</code> ou <code>[NON TENU]</code>, chacune avec sa valeur, sa cible et un détail lisible, puis le décompte <code>N/11 objectifs tenus</code>. Après le test de bout en bout : fraîcheur 100 % (« 2 lot(s) à temps sur 2 » : la relance du lot 2 remplace sa première passe), réussite des étapes 100 %, tests dbt 100 %, réconciliation 100 % (« ventes 5000/5000, clients 550/550, produits 85/85, categories 9/9 »), lignes rejetées 0,07 %.</div>
+<p class="petit">Après une nuit poste éteint, les tuiles des sauvegardes peuvent être rouges : cron n'a pas tourné. C'est une vraie alerte, pas un défaut de l'indicateur. Elle disparaît à la sauvegarde planifiée suivante, ou tout de suite avec <code>sauvegarde.sh</code>, suivi d'un passage de la supervision.</p></div>
+
+<div class="verif"><h4><span class="etiquette">V6.4</span>Grafana lit en lecture seule, sans accès aux données personnelles</h4>
+<pre><code>docker compose exec postgres-data psql -U svc_grafana -d olap -c "SELECT * FROM ops.reconciliation()"
+docker compose exec postgres-data psql -U svc_grafana -d olap -c "SELECT count(*) FROM raw.clients"
+docker compose exec postgres-data psql -U svc_grafana -d olap -c "DELETE FROM ops.incidents"</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Les quatre comptages de la réconciliation ; puis <code>permission denied for schema raw</code> ; puis <code>cannot execute DELETE in a read-only transaction</code>. Le test <code>test_supervision_base.py</code> exécute en plus chaque requête du tableau de bord avec ce compte.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V6.5</span>Un objectif non tenu ouvre un incident et une alerte (démonstration)</h4>
+<pre><code><span class="com"># cible volontairement intenable : durée d'un lot ≤ 0,1 minute</span>
+docker compose exec postgres-data psql -U postgres -d olap -c "UPDATE ops.slo SET cible = 0.1 WHERE code = 'duree_lot_p95'"
+python scripts/lancer_dag.py novashop_supervision_sla
+<span class="com"># le bootstrap remet les cibles versionnées</span>
+docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>La tuile « Durée d'un lot » passe au rouge. Le log de <code>verifier_slo</code> (ou Slack) contient « objectif de service non tenu », la valeur, la cible et « incident n° N ». La tuile « Alertes en attente » passe à 1. Un second passage de la supervision n'envoie pas de nouvelle alerte : l'objectif était déjà rouge.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V6.6</span>Prise en charge d'une alerte et délai de réaction</h4>
+<pre><code>python scripts/lancer_dag.py novashop_acquitter_incident -p incident_id=N -p par=alice</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>success</code> ; le journal contient « incident n° N (…) pris en charge après 0.01 h ouvrées ». La tuile « Alertes en attente » revient à 0 et l'indicateur 7 compte l'alerte comme prise en charge à temps. Un second acquittement est ignoré (« déjà pris en charge… : inchangé », statut <code>skip</code>) ; un numéro inconnu fait échouer la tâche, sans ouvrir d'incident.</div></div>
+
+<h3>7.7 Étape 7 : RGPD et maintenance</h3>
+<div class="verif"><h4><span class="etiquette">V7.1</span>Droit d'accès : un export complet</h4>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd exporter 56</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu (après le lot 2)</span><code>Export du client n° 56 : exports_rgpd/client_56_&lt;horodatage&gt;.json</code>, puis le décompte : 1 ligne de production, 14 achats, <strong>2 versions</strong> d'historique (Lille, puis Nantes depuis le lot 2), 0 rejet, 0 effacement. Le fichier contient des données personnelles : le transmettre, puis le supprimer (<code>exports_rgpd/</code> est hors de git).</div></div>
+
+<div class="verif"><h4><span class="etiquette">V7.2</span>Droit à l'effacement : l'identité disparaît partout</h4>
+<pre><code>docker compose run --rm airflow-cli python -m novashop.rgpd anonymiser 56 --reference DEM-2026-001
+docker compose run --rm airflow-cli python -m novashop.rgpd controler 56</code></pre>
+<div class="encadre attention"><span class="titre">Attention</span>Irréversible : la commande demande confirmation (<code>o</code>). Sur la chaîne de démonstration, <code>scripts/e2e.py</code> repart de données vides.</div>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>Client n° 56 anonymisé (demande DEM-2026-001)</code> : <code>raw.clients</code> 1 ligne, <code>snapshots.snap_clients</code> <strong>2</strong> (les deux versions), <code>marts.dim_client</code> 2, <code>oltp.clients</code> 1, <code>rejects/</code> 0. Puis le contrôle : <code>{"public.clients": 0, "raw.clients": 0, "snapshots.snap_clients": 0, "marts.dim_client": 0, "rejects/": 0}</code>. Le registre se lit avec <code>python -m novashop.rgpd registre</code>.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V7.3</span>Un lot ne réintroduit pas un client effacé</h4>
+<pre><code>python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2
+docker compose run --rm airflow-cli python -m novashop.rgpd controler 56
+docker compose exec postgres-data psql -U postgres -d olap -c "SELECT client_id, nom, ville, valide_du, est_courant FROM marts.dim_client WHERE client_id = 56"</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Le lot 2 contient encore l'identité du client 56 : le journal de <code>charger_clients</code> indique « inchangées=550 ; 2 client(s) effacé(s) anonymisé(s) (RGPD) » (le client 14, effacé par <code>scripts/e2e.py</code>, et le 56). Le contrôle reste à 0 partout. <code>dim_client</code> garde ses 2 versions, toutes deux <code>ANONYME</code> / <code>anonymisé</code> : aucune nouvelle version, toujours 595 au total.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V7.4</span>Minimisation : ni téléphone ni date de naissance pour l'analyst, rien dans les journaux</h4>
+<pre><code>docker compose exec postgres-data psql -U ana_chloe -d olap -c "SELECT telephone FROM marts.dim_client LIMIT 1"
+Select-String -Path logs_etl\etl_log.csv -Pattern '@example\.com' | Measure-Object</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>column "telephone" does not exist</code> ; puis <code>Count : 0</code> : aucune adresse e-mail dans le journal.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V7.5</span>La maintenance hebdomadaire</h4>
+<pre><code>python scripts/lancer_dag.py novashop_maintenance
+Import-Csv logs_etl\etl_log.csv -Encoding UTF8 | Where-Object pipeline -eq novashop_maintenance |
+  Select-Object -Last 7 | Format-Table etape, statut, message</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span><code>success</code> en une dizaine de secondes, 7 tâches. Dans le journal : « aucun client sans activité depuis 3 ans », « 0 fichier(s) de rejets de plus de 30 jours supprimé(s), 4 conservé(s) », « 0 ligne(s) de plus de 365 jours archivée(s) », <code>VACUUM (ANALYZE)</code> de 5 tables (oltp) et 18 (olap), « documentation écrite (2608 Ko) », puis la capacité : environ 9 Mo pour <code>oltp</code>, 12 Mo pour <code>olap</code>, 2 Mo de sauvegardes. Le panneau « Capacité » de Grafana affiche ces tailles.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V7.6</span>La documentation de l'entrepôt</h4>
+<pre><code>Start-Process dbt\novashop\documentation\index.html</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Le site de documentation de dbt, en un seul fichier, hors ligne : chaque table et chaque colonne avec sa description, les tests, et le graphe de lignage (bouton en bas à droite) des sources jusqu'à <code>fct_ventes</code>.</div></div>
+
+<h3>7.8 Étape 8 : exploitation et incidents</h3>
+<div class="verif"><h4><span class="etiquette">V8.1</span>Restauration réelle de l'entrepôt</h4>
+<pre><code>python scripts/restaurer_entrepot.py</code></pre>
+<div class="encadre attention"><span class="titre">Attention</span>Remplace la base <code>olap</code> (l'actuelle est conservée sous un autre nom) et arrête quelques services pendant environ une minute. Demande confirmation.</div>
+<div class="encadre attendu"><span class="titre">Résultat attendu (environ 1 min 30)</span>
+<ul>
+  <li><code>empreinte conforme</code>, puis le fichier restauré et les volumes de la base neuve : <code>marts.fct_ventes=5000, marts.dim_client=595, snapshots.snap_clients=595, snapshots.snap_produits=95</code>.</li>
+  <li><code>Échange des bases : olap → olap_avant_restauration_…, olap_restauree → olap</code>.</li>
+  <li>Bootstrap ; <code>2 effacement(s) du registre réappliqué(s)</code> (les clients 14 et 56, si V7.2 a été faite) ; ETL 2 en <code>success</code>.</li>
+  <li>Mêmes volumes à la fin, et la commande qui supprime l'ancienne base une fois la restauration validée.</li>
+</ul></div></div>
+
+<div class="verif"><h4><span class="etiquette">V8.2</span>Après la restauration, tout est conforme</h4>
+<pre><code>docker compose run --rm airflow-cli python bootstrap/verifier_droits.py
+docker compose run --rm airflow-cli python -m novashop.rgpd controler 56
+python scripts/lancer_dag.py novashop_supervision_sla
+docker compose run --rm airflow-cli python -m novashop.supervision</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>8 contrôles de droits conformes ; 0 partout pour le client effacé ; la supervision en <code>success</code> et <code>11/11 objectifs tenus</code> ; les 8 services <code>healthy</code>.</div></div>
+
+<div class="verif"><h4><span class="etiquette">V8.3</span>Reconstruction de la production à partir du dernier lot</h4>
+<pre><code><span class="com"># simule la perte de la production (les données de l'entrepôt restent)</span>
+docker compose exec postgres-data psql -U postgres -d oltp -c "TRUNCATE public.ventes, public.clients, public.produits, public.categories"
+python scripts/lancer_dag.py novashop_etl1_csv_oltp --lot lot2
+docker compose run --rm -T airflow-cli python -m novashop.verification</code></pre>
+<div class="encadre attendu"><span class="titre">Résultat attendu</span>Le journal de <code>charger_clients</code> indique « insérées=550 » (et les clients effacés anonymisés à nouveau). Les volumes sont ceux du brief : 9 / 85 / 550 / 5 000 dans l'OLTP, <strong>595</strong> versions de clients et 5 000 ventes dans l'entrepôt. L'historique ne gagne aucune fausse version.</div></div>
+
+<!-- ============================================================ 8. DÉMONSTRATION -->
+<h2 class="nouvelle-page">8. Scénario de démonstration (environ 20 minutes)</h2>
+<p><strong>Préparation, avant la séance.</strong> Démarrer la stack (<code>docker compose up -d --wait</code>). Vider les données (<code>... bootstrap/vider_donnees.py --oui</code>). Ouvrir l'interface Airflow, Grafana et un terminal à la racine du dépôt, et garder ce guide à portée de main.</p>
+<table>
+  <tr><th>Durée</th><th>Ce qu'on montre</th><th>Ce qu'on dit</th></tr>
+  <tr><td class="n">1 min</td><td>Schéma de la section 1</td><td>Deux bases PostgreSQL, deux ETL orchestrés par Airflow, un lot à la fois.</td></tr>
+  <tr><td class="n">1 min</td><td><code>docker compose ps</code>, puis l'interface Airflow et ses 6 DAG</td><td>Tout est conteneurisé et reproductible sur n'importe quel poste.</td></tr>
+  <tr><td class="n">1 min</td><td><code>verifier_droits.py</code> (V1.3)</td><td>Rôles du brief : l'analyst lit l'entrepôt, n'écrit rien et ne voit pas la production.</td></tr>
+  <tr><td class="n">3 min</td><td>Lot 1 : <code>arrive.py lot1</code>, puis l'ETL 1 en direct dans la vue <em>Graph</em>. Ensuite le journal, les 2 rejets et les volumes</td><td>Contrôle du format avant chargement, rejets motivés, journal au format du brief.</td></tr>
+  <tr><td class="n">3 min</td><td>Lot 2 : <code>arrive.py lot2</code>, puis l'ETL 1. Bilan 50 / 45 / 455, client 3 et client 213, produit 12, catégorie 7</td><td>L'upsert ne réécrit que ce qui change ; le snapshot garde l'ancienne adresse ; 595 versions.</td></tr>
+  <tr><td class="n">1 min</td><td>Relance du lot 2 (V2.6)</td><td>La chaîne est rejouable sans effet de bord.</td></tr>
+  <tr><td class="n">1 min</td><td>Lot corrompu (V2.7) et alerte</td><td>Le lot est refusé avant d'écrire quoi que ce soit ; l'alerte nomme le pipeline et l'étape.</td></tr>
+  <tr><td class="n">1 min</td><td>Sauvegardes : <code>crontab -l</code>, fichiers de <code>backups/</code>, puis <code>test_restauration.sh</code> en direct (V5.4)</td><td>Complète chaque nuit, historique toutes les 6 heures. Mot de passe dans le seul <code>.pgpass</code>. La restauration est prouvée, pas supposée.</td></tr>
+  <tr><td class="n">2 min</td><td>Grafana : les 11 tuiles et leur cible, le tableau du budget d'erreur, les lots et les rejets. Puis V6.5 et V6.6 : un objectif passe au rouge, l'alerte est prise en charge</td><td>SLI mesure, SLO cible, SLA engagement. Chaque chiffre vient du journal ou des bases ; une alerte se mesure jusqu'à sa prise en charge.</td></tr>
+  <tr><td class="n">2 min</td><td>RGPD : export du client 56 (V7.1), effacement puis contrôle à 0 (V7.2), relance du lot 2 (V7.3)</td><td>L'identité disparaît aussi de l'historique, et un lot ne peut pas la réintroduire ; les ventes restent comptées.</td></tr>
+  <tr><td class="n">2 min</td><td>Incident : <code>restaurer_entrepot.py</code> en direct (V8.1), puis <code>verifier_droits.py</code> et Grafana</td><td>La restauration est un geste outillé et répété, pas une improvisation ; les effacements RGPD survivent à la restauration.</td></tr>
+  <tr><td class="n">1 min</td><td>Résultat de <code>scripts/e2e.py</code>, lancé avant la séance</td><td>La conformité au brief est vérifiée automatiquement, depuis des bases vides.</td></tr>
+</table>
+
+<!-- ============================================================ 9. DÉPANNAGE -->
+<h2>9. Dépannage</h2>
+<table>
+  <tr><th style="width:27%">Symptôme</th><th style="width:30%">Cause</th><th>Solution</th></tr>
+  <tr><td><code>CERTIFICATE_VERIFY_FAILED</code> à la construction</td><td>Antivirus ou proxy qui inspecte le HTTPS</td><td>Étape 3.2, puis <code>docker compose build</code>.</td></tr>
+  <tr><td><code>required variable … is missing a value</code></td><td><code>.env</code> absent ou incomplet</td><td><code>python scripts/init_env.py</code></td></tr>
+  <tr><td>Port 5432, 8080 ou 3000 déjà utilisé</td><td>Un autre PostgreSQL ou un autre service tourne</td><td>Changer <code>POSTGRES_HOST_PORT</code>, <code>AIRFLOW_HOST_PORT</code> ou <code>GRAFANA_HOST_PORT</code> dans <code>.env</code>, puis <code>docker compose up -d</code>.</td></tr>
+  <tr><td>Sous Git Bash, un chemin comme <code>/opt/airflow/…</code> ou <code>/opt/backup/…</code> devient <code>C:/Program Files/Git/…</code></td><td>Conversion automatique des chemins par Git Bash</td><td>Utiliser PowerShell, ou préfixer la commande par <code>MSYS_NO_PATHCONV=1</code>.</td></tr>
+  <tr><td>Un lot reste <code>erreur</code> et bloque les suivants</td><td>Comportement voulu : l'ordre des lots est préservé</td><td>Corriger les fichiers et relancer avec <code>--lot</code>. Ou retirer le lot de <code>sources/</code> et sa ligne de <code>ops.lots</code>.</td></tr>
+  <tr><td>L'ETL 1 attend sans fin <code>declencher_etl2</code></td><td>L'ETL 2 a été mis en pause</td><td>Le réactiver dans l'interface. L'attente s'arrête de toute façon au bout d'une heure.</td></tr>
+  <tr><td>Un nouveau fichier de DAG n'apparaît pas</td><td>Les fichiers sont relus périodiquement</td><td><code>docker compose exec airflow-dag-processor airflow dags reserialize</code></td></tr>
+  <tr><td>dbt : <code>dbt_utils</code> introuvable</td><td>Paquets dbt non installés sur ce poste</td><td>Relancer le bootstrap (phase 5).</td></tr>
+  <tr><td>Accents illisibles dans la console</td><td>Affichage seulement : les fichiers sont en UTF-8</td><td>Ouvrir le fichier dans un éditeur, ou utiliser Windows Terminal.</td></tr>
+  <tr><td>Changer un mot de passe de service</td><td>Rotation des secrets</td><td><code>python scripts/changer_mot_de_passe.py svc_airflow</code>, puis le bootstrap, puis <code>docker compose up -d --wait</code>.</td></tr>
+  <tr><td><code>bind source path does not exist: …secrets/pgpass</code> au démarrage</td><td>Poste neuf : le fichier n'existe pas encore</td><td><code>python scripts/init_env.py</code> (crée un fichier vide), <code>docker compose up -d --wait</code>, puis le bootstrap.</td></tr>
+  <tr><td>Sauvegarde : <code>secret pgpass vide ou absent</code></td><td>Le bootstrap n'a pas encore tourné</td><td>Lancer le bootstrap. Inutile de redémarrer le conteneur : le fichier est relu à chaque sauvegarde.</td></tr>
+  <tr><td>Grafana refuse le mot de passe <code>admin</code></td><td><code>GRAFANA_ADMIN_PASSWORD</code> modifié après le premier démarrage : Grafana ne le lit qu'à sa création</td><td><code>docker compose exec grafana grafana cli admin reset-admin-password &lt;mot de passe&gt;</code></td></tr>
+  <tr><td>Tuiles Grafana en erreur : <code>password authentication failed for user "svc_grafana"</code></td><td>Mot de passe changé dans <code>.env</code></td><td>Relancer le bootstrap, puis <code>docker compose up -d --wait</code>, qui recrée Grafana avec le nouveau mot de passe.</td></tr>
+  <tr><td>Tuiles de sauvegarde rouges le matin</td><td>Poste éteint la nuit : cron n'a pas tourné</td><td>Vraie alerte : <code>sauvegarde.sh complete</code> et <code>partielle</code>, puis la supervision. Prendre en charge l'incident ouvert.</td></tr>
+  <tr><td>RGPD : <code>LookupError: aucun client n° … dans l'OLTP</code></td><td>Numéro de client erroné, ou base vidée</td><td>Vérifier le numéro avec <code>exporter</code> ; rien n'a été modifié.</td></tr>
+  <tr><td>Restauration : <code>ÉCHEC : … ne correspond pas à son empreinte</code></td><td>Fichier de sauvegarde altéré ou incomplet</td><td>Rien n'a été modifié. Choisir une autre sauvegarde : <code>--complete backups/full/…</code></td></tr>
+  <tr><td>Sauvegarde : <code>password authentication failed for user "svc_backup"</code></td><td>Mot de passe changé dans <code>.env</code>, bootstrap pas relancé</td><td>Relancer le bootstrap : il réaligne les mots de passe et réécrit <code>secrets/pgpass</code>.</td></tr>
+</table>
+<div class="encadre attention"><span class="titre">Ne pas confondre les deux remises à zéro</span>
+<ul>
+  <li><code>bootstrap/vider_donnees.py</code> vide les <em>données</em> : rôles, tables et Airflow sont conservés.</li>
+  <li><code>docker compose down -v</code> supprime <em>tout</em> : bases, rôles, historique d'Airflow. Il faut ensuite refaire <code>up</code> puis le bootstrap.</li>
+</ul></div>
+
+<!-- ============================================================ 10. ANNEXES -->
+<h2 style="margin-top:16pt">10. Annexes</h2>
+
+<h3>10.1 Toutes les commandes et leurs raccourcis make</h3>
+<table>
+  <tr><th>Commande (PowerShell, depuis la racine)</th><th>make (WSL, Linux)</th><th>Rôle</th></tr>
+  <tr><td><code>python scripts/init_env.py</code></td><td><code>make init</code></td><td>Crée <code>.env</code> et les dossiers</td></tr>
+  <tr><td><code>docker compose build</code></td><td><code>make build</code></td><td>Construit les images (Airflow, sauvegarde) ; Grafana est téléchargé au premier <code>up</code></td></tr>
+  <tr><td><code>docker compose up -d --wait</code></td><td><code>make up</code></td><td>Démarre la stack</td></tr>
+  <tr><td><code>docker compose down</code></td><td><code>make down</code></td><td>Arrête la stack (données conservées)</td></tr>
+  <tr><td><code>docker compose ps</code> · <code>docker compose logs -f</code></td><td><code>make ps</code> · <code>make logs</code></td><td>État et journaux des services</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python bootstrap/bootstrap.py</code></td><td><code>make bootstrap</code></td><td>Rôles, bases, tables, droits, paquets dbt</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python bootstrap/verifier_droits.py</code></td><td><code>make droits</code></td><td>Contrôle des droits (brief §8)</td></tr>
+  <tr><td><code>python scripts/lancer_dag.py novashop_controle_connexions</code></td><td><code>make controle</code></td><td>Test d'exécution d'Airflow</td></tr>
+  <tr><td><code>python scripts/arrive.py lot1</code></td><td><code>make arrive LOT=1</code></td><td>Fait arriver un lot</td></tr>
+  <tr><td><code>python scripts/lancer_dag.py novashop_etl1_csv_oltp [--lot lot2]</code></td><td><code>make etl1 [LOT=2]</code></td><td>Passe un lot (ETL 1 + ETL 2)</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.etl2.entrepot</code></td><td><code>make entrepot</code></td><td>Met l'entrepôt à jour sans Airflow</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.etl2.dbt_runner …</code></td><td><code>make dbt ARGS="…"</code></td><td>Commande dbt quelconque</td></tr>
+  <tr><td><code>docker compose run --rm -T airflow-cli python -m novashop.verification</code></td><td>—</td><td>Volumes de l'OLTP et de l'entrepôt (JSON)</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m pytest tests -p no:cacheprovider -q</code></td><td><code>make test</code></td><td>75 tests Python</td></tr>
+  <tr><td><code>python scripts/e2e.py</code></td><td><code>make e2e</code></td><td>⚠ Test de bout en bout, sauvegardes, supervision, RGPD et maintenance comprises (vide les données)</td></tr>
+  <tr><td><code>docker compose exec backup bash /opt/backup/sauvegarde.sh complete</code> (ou <code>partielle</code>)</td><td><code>make sauvegarde [TYPE=partielle]</code></td><td>Sauvegarde immédiate</td></tr>
+  <tr><td><code>docker compose exec backup bash /opt/backup/test_restauration.sh complete</code> (ou <code>partielle</code>)</td><td><code>make restauration [TYPE=partielle]</code></td><td>Restaure la dernière sauvegarde dans une base jetable</td></tr>
+  <tr><td><code>docker compose exec backup bash /opt/backup/verifier_cron.sh</code></td><td><code>make cron</code></td><td>Prouve que cron déclenche les sauvegardes</td></tr>
+  <tr><td><code>docker compose exec backup bash /opt/backup/verifier_alteration.sh</code></td><td><code>make alteration</code></td><td>Prouve qu'un fichier altéré est refusé</td></tr>
+  <tr><td><code>docker compose exec backup bash /opt/backup/purge.sh [--simulation]</code></td><td><code>make purge [ARGS=--simulation]</code></td><td>Rétention des sauvegardes</td></tr>
+  <tr><td><code>Get-ChildItem backups\full, backups\partial</code></td><td><code>make sauvegardes</code></td><td>Liste les sauvegardes</td></tr>
+  <tr><td><code>python scripts/lancer_dag.py novashop_supervision_sla</code></td><td><code>make supervision</code></td><td>Recharge les journaux dans <code>ops</code>, mesure les objectifs</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.supervision</code></td><td><code>make sli</code></td><td>Indicateurs de service et cibles</td></tr>
+  <tr><td><code>python scripts/lancer_dag.py novashop_acquitter_incident -p incident_id=3 -p par=alice</code></td><td><code>make acquitter INCIDENT=3 PAR=alice</code></td><td>Prend en charge une alerte</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.rgpd exporter 56</code></td><td><code>make rgpd-export CLIENT=56</code></td><td>Droit d'accès : export JSON</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.rgpd anonymiser 56 --reference …</code></td><td><code>make rgpd-effacer CLIENT=56 REF=…</code></td><td>⚠ Droit à l'effacement</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.rgpd registre</code></td><td><code>make rgpd-registre</code></td><td>Clients anonymisés</td></tr>
+  <tr><td><code>python scripts/lancer_dag.py novashop_maintenance</code></td><td><code>make maintenance</code></td><td>Maintenance hebdomadaire, tout de suite</td></tr>
+  <tr><td><code>python scripts/restaurer_entrepot.py</code></td><td><code>make restaurer-entrepot</code></td><td>⚠ Restauration réelle de l'entrepôt</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python -m novashop.rgpd reappliquer</code></td><td>—</td><td>Rejoue les effacements RGPD</td></tr>
+  <tr><td><code>docker compose run --rm airflow-cli python bootstrap/vider_donnees.py</code></td><td><code>make vider</code></td><td>⚠ Vide les données (structure conservée)</td></tr>
+  <tr><td><code>python scripts/changer_mot_de_passe.py svc_airflow</code></td><td>—</td><td>Rotation d'un secret</td></tr>
+  <tr><td><code>python scripts/generer_guide_pdf.py</code></td><td>—</td><td>Régénère ce guide</td></tr>
+</table>
+
+<h3>10.2 Comptes et emplacement des secrets</h3>
+<table>
+  <tr><th>Compte</th><th>Rôle</th><th>Usage</th><th>Mot de passe</th></tr>
+  <tr><td><code>admin</code> (Airflow)</td><td>—</td><td>Interface Airflow</td><td><code>.env</code> : <code>_AIRFLOW_WWW_USER_PASSWORD</code></td></tr>
+  <tr><td><code>admin</code> (Grafana)</td><td>—</td><td>Tableau de bord</td><td><code>.env</code> : <code>GRAFANA_ADMIN_PASSWORD</code></td></tr>
+  <tr><td><code>eng_&lt;prénom&gt;</code>, <code>ana_&lt;prénom&gt;</code></td><td>engineer, analyst</td><td>Comptes nominatifs</td><td><code>secrets/mots_de_passe_initiaux.txt</code>, puis personnel</td></tr>
+  <tr><td><code>svc_airflow</code></td><td>engineer</td><td>ETL 1, ETL 2, dbt</td><td><code>.env</code> : <code>SVC_AIRFLOW_PASSWORD</code></td></tr>
+  <tr><td><code>svc_grafana</code></td><td>analyst, lecture seule forcée</td><td>Source de données de Grafana</td><td><code>.env</code> : <code>SVC_GRAFANA_PASSWORD</code></td></tr>
+  <tr><td><code>svc_backup</code></td><td><code>pg_read_all_data</code> (lecture seule)</td><td><code>pg_dump</code> de la base <code>olap</code></td><td><code>.env</code>, puis <code>secrets/pgpass</code></td></tr>
+  <tr><td><code>svc_restore</code></td><td><code>CREATEDB</code>, aucun accès à <code>olap</code></td><td>Test de restauration, base jetable</td><td><code>.env</code>, puis <code>secrets/pgpass</code></td></tr>
+  <tr><td><code>postgres</code></td><td>superutilisateur</td><td>Bootstrap uniquement</td><td><code>.env</code> : <code>POSTGRES_ADMIN_PASSWORD</code></td></tr>
+</table>
+
+<h3>10.3 Volumes de référence</h3>
+<table>
+  <tr><th>Table</th><th class="n">Après le lot 1</th><th class="n">Après le lot 2</th></tr>
+  <tr><td><code>oltp.categories</code> · <code>produits</code> · <code>clients</code> · <code>ventes</code></td><td class="n">8 · 80 · 500 · 0</td><td class="n">9 · 85 · 550 · 5 000</td></tr>
+  <tr><td><code>marts.dim_client</code> (versions)</td><td class="n">500</td><td class="n">595</td></tr>
+  <tr><td><code>marts.dim_produit</code> (versions)</td><td class="n">80</td><td class="n">95</td></tr>
+  <tr><td><code>marts.dim_categorie</code></td><td class="n">8</td><td class="n">9</td></tr>
+  <tr><td><code>marts.fct_ventes</code></td><td class="n">0</td><td class="n">5 000</td></tr>
+  <tr><td><code>marts.dim_date</code></td><td class="n">0</td><td class="n">655</td></tr>
+  <tr><td>Rejets (clients en double)</td><td class="n">2</td><td class="n">3</td></tr>
+</table>
+<p>Sauvegardes faites après le lot 2 : la complète compte 15 tables et 12 690 lignes, la partielle 2 tables et 690 lignes (595 versions de clients et 95 de produits).</p>
+
+<h3>10.4 Arborescence du dépôt</h3>
+<pre><code>bootstrap/       bootstrap.py, sql/, verifier_droits.py, vider_donnees.py
+dags/            controle_connexions, etl1_csv_oltp, etl2_oltp_olap, supervision_sla,
+                 acquitter_incident, maintenance
+dbt/novashop/    projet dbt : sources, snapshots, staging, marts, tests
+novashop/        code métier Python, testable sans Airflow
+  etl1/            lecture, règles du brief, chargement, rejets, tâches Airflow
+  etl2/            copie OLTP → raw, lanceur dbt, journal dbt, mise à jour de l'entrepôt
+  supervision/     journaux → ops, indicateurs, objectifs, incidents
+  rgpd.py          export, anonymisation, contrôle, conservation
+  maintenance.py   rétention des rejets et du journal, capacité
+  journal.py · lots.py · alertes.py · verification.py
+docker/          airflow/, backup/ (images), grafana/ (provisionnement), certs/ (autorités racine)
+scripts/         init_env, arrive, lancer_dag, e2e, restaurer_entrepot, changer_mot_de_passe,
+                 generer_guide_pdf
+  backup/          crontab, sauvegarde, test_restauration, purge, verifier_cron, verifier_alteration
+tests/           unit/, integration/, fixtures/ (lots d'anomalies)
+data/            lots fournis (jamais modifiés)
+sources/         lots arrivés, surveillés par le pipeline
+rejects/         lignes rejetées, avec leur motif
+logs_etl/        journal etl_log.csv (et archives/)
+backups/         full/, partial/, logs/, backup_log.csv (sauvegardes)
+exports_rgpd/    exports des demandes d'accès (hors de git)
+docs/            ce guide (source dans docs/guide/), RUNBOOK, SLA, RGPD, DECISIONS,
+                 PLAN_ARCHITECTURE</code></pre>
+
+</body>
+</html>

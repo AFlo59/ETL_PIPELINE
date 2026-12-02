@@ -1,0 +1,26 @@
+# Projet dbt de l'entrepôt NovaShop (base olap) : snapshots SCD2, dimensions et faits.
+# Lancé par novashop/etl2/dbt_runner.py, qui fournit les identifiants (connexion Airflow novashop_olap).
+name: novashop
+version: "1.0.0"
+profile: novashop
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  novashop:
+    staging:                      # vues de mise en forme, réservées aux engineers
+      +schema: staging
+      +materialized: view
+    marts:                        # schéma en flocon exposé aux analystes
+      +schema: marts
+      +materialized: table
+      +grants:
+        select: ["analyst"]       # réappliqué à chaque reconstruction

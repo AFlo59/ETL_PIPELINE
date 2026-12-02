@@ -1,0 +1,24 @@
+# Source de données de Grafana, créée au démarrage (provisionnement) : pas de configuration à la main.
+# Compte svc_grafana : membre du rôle analyst (lecture de marts et ops), transactions en lecture seule.
+# Le mot de passe vient de la variable SVC_GRAFANA_PASSWORD du conteneur (fichier .env), jamais d'ici.
+apiVersion: 1
+
+datasources:
+  - name: NovaShop OLAP
+    uid: novashop-olap
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres-data:5432
+    user: svc_grafana
+    isDefault: true
+    editable: false
+    jsonData:
+      database: olap
+      sslmode: disable          # réseau interne de Docker, jamais exposé
+      postgresVersion: 1500     # « 15+ » dans Grafana : sert aux macros, valable pour PostgreSQL 18
+      timescaledb: false
+      maxOpenConns: 5
+      maxIdleConns: 2
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: ${SVC_GRAFANA_PASSWORD}

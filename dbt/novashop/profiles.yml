@@ -1,0 +1,17 @@
+# Profil dbt : aucun secret ici. novashop/etl2/dbt_runner.py lit la connexion Airflow
+# novashop_olap et la transmet par variables d'environnement (DBT_HOST, DBT_USER…).
+novashop:
+  target: postgres
+  outputs:
+    postgres:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'postgres-data') }}"
+      port: 5432
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: "{{ env_var('DBT_DBNAME', 'olap') }}"
+      schema: marts
+      role: engineer             # les objets créés par dbt appartiennent au groupe engineer
+      threads: 4
+      connect_timeout: 10
+      application_name: novashop-dbt

@@ -1,0 +1,73 @@
+version: 2
+
+# Tests des sources : lancés AVANT le snapshot (dbt test --select source:oltp). Une source
+# douteuse créerait de fausses versions dans l'historique, la seule donnée irremplaçable.
+sources:
+  - name: oltp
+    description: >
+      Copie conforme de la base de production (oltp.public), rechargée à chaque lot par l'ETL 2
+      (novashop/etl2/copie.py). Mêmes colonnes et mêmes types, plus _el_loaded_at.
+    schema: raw
+    tables:
+      - name: categories
+        columns:
+          - name: categorie_id
+            data_tests: [unique, not_null]
+          - name: libelle
+            data_tests: [not_null]
+
+      - name: produits
+        columns:
+          - name: produit_id
+            data_tests: [unique, not_null]
+          - name: categorie_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('oltp', 'categories')
+                    field: categorie_id
+          - name: prix
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: "> 0"
+
+      - name: clients
+        columns:
+          - name: client_id
+            data_tests: [unique, not_null]
+          - name: email
+            data_tests: [not_null]
+          - name: code_postal
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: "~ '^[0-9]{5}$'"
+
+      - name: ventes
+        columns:
+          - name: vente_id
+            data_tests: [unique, not_null]
+          - name: client_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('oltp', 'clients')
+                    field: client_id
+          - name: produit_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('oltp', 'produits')
+                    field: produit_id
+          - name: quantite
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: "> 0"
+          - name: montant
+            data_tests:
+              - dbt_utils.expression_is_true:
+                  arguments:
+                    expression: "> 0"

@@ -1,0 +1,8 @@
+# Dépendances du pipeline NovaShop installées dans l'image Airflow.
+# Pas de numéro de version : le fichier de contraintes d'Airflow 3.4.0 les fixe (voir Dockerfile).
+apache-airflow-providers-postgres
+apache-airflow-providers-slack
+apache-airflow-providers-standard
+psycopg[binary]
+pandas
+pytest

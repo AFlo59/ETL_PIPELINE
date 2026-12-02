@@ -1,0 +1,13 @@
+# Planification des sauvegardes (brief §9) : conteneur backup, fuseau Europe/Paris.
+# Installée au démarrage du conteneur. Pour la voir : docker compose exec backup crontab -l
+# cron ne transmet pas les variables du conteneur : commun.sh les recharge.
+# Les horaires évitent l'heure pile, où l'ETL 1 cherche un nouveau lot.
+# Toute sortie va dans le journal du conteneur (docker compose logs backup).
+SHELL=/bin/bash
+PATH=/usr/lib/postgresql/18/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# min heure jour mois jsem  commande
+30    2     *    *    *     bash /opt/backup/sauvegarde.sh complete         >> /proc/1/fd/1 2>&1
+45    */6   *    *    *     bash /opt/backup/sauvegarde.sh partielle        >> /proc/1/fd/1 2>&1
+30    3     *    *    0     bash /opt/backup/test_restauration.sh complete  >> /proc/1/fd/1 2>&1
+45    3     *    *    0     bash /opt/backup/test_restauration.sh partielle >> /proc/1/fd/1 2>&1
+15    4     *    *    *     bash /opt/backup/purge.sh                       >> /proc/1/fd/1 2>&1

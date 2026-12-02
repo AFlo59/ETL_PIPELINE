@@ -1,0 +1,151 @@
+version: 2
+
+# Contrats : les noms et types des colonnes exposées aux analystes sont figés. Un changement de la
+# source casse la construction au lieu de modifier l'interface (« que les changements de la source
+# soient absorbés », brief §1). Les contraintes primary_key et not_null sont créées dans PostgreSQL.
+# Pas de clé étrangère physique : les dimensions sont reconstruites à chaque run, ce sont les tests
+# relationships qui vérifient le flocon.
+models:
+  - name: dim_categorie
+    description: "Catégories de produits. Type 1 : un libellé corrigé écrase l'ancien."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: categorie_id
+        data_type: integer
+        constraints: [{type: primary_key}]
+      - name: libelle
+        data_type: text
+        constraints: [{type: not_null}]
+
+  - name: dim_client
+    description: "Clients, une ligne par version (type 2). Une seule version courante par client."
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [client_id, valide_du]
+    columns:
+      - name: client_sk
+        description: "Identifiant de la version : dbt_scd_id, hachage stable de (client_id, début de version)."
+        data_type: text
+        constraints: [{type: primary_key}]
+      - name: client_id
+        description: "Identifiant du client dans la source."
+        data_type: integer
+        constraints: [{type: not_null}]
+      - {name: nom, data_type: text}
+      - {name: prenom, data_type: text}
+      - {name: email, data_type: text}
+      - {name: adresse, data_type: text}
+      - {name: ville, data_type: text}
+      - {name: code_postal, data_type: text}
+      - name: valide_du
+        description: "Début de validité de la version (heure du snapshot)."
+        data_type: timestamp
+        constraints: [{type: not_null}]
+      - name: valide_au
+        description: "Fin de validité ; 9999-12-31 pour la version courante."
+        data_type: timestamp
+        constraints: [{type: not_null}]
+      - name: est_courant
+        data_type: boolean
+        constraints: [{type: not_null}]
+
+  - name: dim_produit
+    description: "Produits, une ligne par version (type 2), rattachés à dim_categorie."
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [produit_id, valide_du]
+    columns:
+      - name: produit_sk
+        description: "Identifiant de la version : dbt_scd_id, hachage stable de (produit_id, début de version)."
+        data_type: text
+        constraints: [{type: primary_key}]
+      - name: produit_id
+        data_type: integer
+        constraints: [{type: not_null}]
+      - {name: libelle, data_type: text}
+      - name: prix
+        data_type: numeric(10,2)
+        constraints: [{type: not_null}]
+      - name: categorie_id
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_categorie')
+                field: categorie_id
+      - name: valide_du
+        data_type: timestamp
+        constraints: [{type: not_null}]
+      - name: valide_au
+        data_type: timestamp
+        constraints: [{type: not_null}]
+      - name: est_courant
+        data_type: boolean
+        constraints: [{type: not_null}]
+
+  - name: dim_date
+    description: "Calendrier : un jour par ligne, de la première à la dernière vente."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: date_id
+        description: "Date au format AAAAMMJJ."
+        data_type: integer
+        constraints: [{type: primary_key}]
+      - name: date_complete
+        data_type: date
+        constraints: [{type: not_null}]
+      - {name: annee, data_type: integer}
+      - {name: trimestre, data_type: integer}
+      - {name: mois, data_type: integer}
+      - {name: jour_semaine_num, description: "1 = lundi … 7 = dimanche", data_type: integer}
+      - {name: jour_semaine, data_type: text}
+
+  - name: fct_ventes
+    description: "Ventes, une ligne par vente, en insertion seule."
+    config:
+      contract: {enforced: true}
+    columns:
+      - name: vente_id
+        data_type: bigint
+        constraints: [{type: primary_key}]
+      - name: client_sk
+        description: "Version du client courante au moment du chargement."
+        data_type: text
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_sk
+      - name: produit_sk
+        description: "Version du produit courante au moment du chargement."
+        data_type: text
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_produit')
+                field: produit_sk
+      - name: date_id
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: quantite
+        data_type: integer
+        constraints: [{type: not_null}]
+      - name: montant
+        data_type: numeric(12,2)
+        constraints: [{type: not_null}]
